@@ -1,8 +1,8 @@
-package main
+package server
 
 import (
-	"embed"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -19,12 +19,11 @@ import (
 	"github.com/a-h/templ"
 )
 
-func main() {
+func Run() error {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 	apps, err := loadAppsService()
 	if err != nil {
-		logger.Error("load apps data", "error", err)
-		os.Exit(1)
+		return fmt.Errorf("load apps data: %w", err)
 	}
 	server := &http.Server{
 		Addr:              ":8080",
@@ -34,13 +33,10 @@ func main() {
 
 	logger.Info("server started", "address", server.Addr)
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		logger.Error("server stopped", "error", err)
-		os.Exit(1)
+		return fmt.Errorf("serve HTTP: %w", err)
 	}
+	return nil
 }
-
-//go:embed static
-var staticFiles embed.FS
 
 func loadAppsService() (*services.AppsService, error) {
 	store := helpers.NewJSONFile[json_models.AppModel](filepath.Join("data", "settings.json"))
@@ -63,7 +59,7 @@ func newHandlerWithApps(logger *slog.Logger, apps *services.AppsService) http.Ha
 	mux.HandleFunc("GET /htmx/settings/apps/new", settings.NewForm)
 	mux.HandleFunc("GET /htmx/settings/apps/{id}/nginx-config", settings.NginxConfig)
 	mux.Handle("GET /htmx/docs", templ.Handler(htmx.Docs()))
-	mux.Handle("GET /static/", http.FileServerFS(staticFiles))
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("GET /api/apps", api.List)
 	mux.HandleFunc("PUT /api/apps", api.SaveForm)
 	mux.HandleFunc("PUT /api/settings", settings.SaveMagicDNS)

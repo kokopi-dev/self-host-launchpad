@@ -2,7 +2,7 @@ code:not(pre code) {
   padding: 0.1em 0.35em;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--surface-elevated);
+  background: var(--surface-hover);
   color: var(--foreground-emphasis);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 0.875em;

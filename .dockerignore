@@ -1,0 +1,15 @@
+.git
+.pi
+.agentgen.lock
+build
+dist
+tmp
+node_modules
+data
+static
+*.pids
+*.db
+*.db-shm
+*.db-wal
+.env
+*_templ.go
