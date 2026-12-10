@@ -14,21 +14,11 @@ Have an issue? Just fork this repo to modify and maintain your own version.
 
 ## Setup
 
-### Docker
-
-The container reads and writes the host `static/` and `data/` directories through bind mounts. Create the runtime settings file before starting it:
-
 ```sh
+# if using my set of `apps/`
 cp data/settings.example.json data/settings.json
+
 docker compose up --build -d
-```
 
-Open `http://127.0.0.1:8080`. Set `HOST_PORT` to use another host port.
-
-Changes made in the container to static files or settings persist in the corresponding host directories. Keep both directories writable by Docker.
-
-Stop the container with:
-
-```sh
-docker compose down
+# expose port 8867 on server to tailscale network, instructions on the doc page
 ```
