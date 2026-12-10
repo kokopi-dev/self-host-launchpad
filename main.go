@@ -66,6 +66,7 @@ func newHandlerWithApps(logger *slog.Logger, apps *services.AppsService) http.Ha
 	mux.Handle("GET /static/", http.FileServerFS(staticFiles))
 	mux.HandleFunc("GET /api/apps", api.List)
 	mux.HandleFunc("PUT /api/apps", api.SaveForm)
+	mux.HandleFunc("PUT /api/settings", settings.SaveMagicDNS)
 	mux.HandleFunc("POST /api/apps", api.Create)
 	mux.HandleFunc("GET /api/apps/{id}", api.Get)
 	mux.HandleFunc("PUT /api/apps/{id}", api.Replace)

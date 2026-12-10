@@ -88,6 +88,18 @@ func (s *AppsService) Save(id string, app json_models.AppModel) error {
 	return s.save(apps)
 }
 
+func (s *AppsService) SaveSettings(settings json_models.SettingsModel) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	config, err := s.loadJSON()
+	if err != nil {
+		return err
+	}
+	config.Settings = settings
+	return s.save(config)
+}
+
 func (s *AppsService) Patch(id string, patch []byte) (json_models.AppModel, error) {
 	if err := validID(id); err != nil {
 		return json_models.AppModel{}, err

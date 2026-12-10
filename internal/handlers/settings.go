@@ -45,6 +45,18 @@ func (h *Settings) NewForm(w http.ResponseWriter, r *http.Request) {
 	templ.Handler(htmx.AppForm(newAppID(), json_models.AppModel{})).ServeHTTP(w, r)
 }
 
+func (h *Settings) SaveMagicDNS(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest("invalid settings form"))
+		return
+	}
+	if err := h.apps.SaveSettings(json_models.SettingsModel{MagicDNSBaseUrl: r.PostForm.Get("magic_dns_base_url")}); err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (h *Settings) NginxConfig(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	app, err := h.apps.Get(id)
@@ -52,7 +64,12 @@ func (h *Settings) NginxConfig(w http.ResponseWriter, r *http.Request) {
 		app_errors.WriteHTTPError(w, err)
 		return
 	}
-	templ.Handler(htmx_modals.NginxConfig(id, app)).ServeHTTP(w, r)
+	config, err := h.apps.LoadJson()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	templ.Handler(htmx_modals.NginxConfig(id, app, config.Settings)).ServeHTTP(w, r)
 }
 
 func (h *Settings) data() (json_models.LaunchConfigModel, string, error) {

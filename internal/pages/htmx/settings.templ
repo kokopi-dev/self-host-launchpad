@@ -16,29 +16,41 @@ templ Settings(apps json_models.LaunchConfigModel, draftID string) {
             <a class="button outline-button" href="/docs" hx-get="/htmx/docs" hx-target="#page-content" hx-swap="outerHTML" hx-push-url="/docs">Docs</a>
         </div>
 		<section class="settings-workspace">
-			<nav class="settings-actions flex gap-sm" aria-label="Settings navigation">
-				<button
-					class="settings-add"
-					type="button"
-					aria-label="Add app"
-					hx-get="/htmx/settings/apps/new"
-					hx-target="#app-form-list"
-					hx-swap="beforeend"
-				>
-					@components.Plus("settings-add-icon")
-				</button>
-			</nav>
-			<section id="app-forms" class="settings-forms" aria-label="Apps">
-				<span id="apps-save-indicator" class="save-indicator" aria-live="polite">Saving...</span>
-				<div id="app-form-list" class="settings-forms-list">
-					for id, app := range apps.Apps {
-						@AppForm(id, app)
-					}
-					if len(apps.Apps) == 0 {
-						@AppForm(draftID, json_models.AppModel{})
-					}
-				</div>
-			</section>
+			<div class="settings-content">
+				<section class="settings-magic-dns" aria-label="Magic DNS settings">
+                    <div></div>
+					<form class="settings-magic-dns-form" hx-put="/api/settings" hx-trigger="input changed delay:2s from:input" hx-swap="none" hx-indicator="global #magic-dns-save-indicator">
+						<label for="magic-dns-base-url">Magic DNS base URL</label>
+						<input id="magic-dns-base-url" name="magic_dns_base_url" value={ apps.Settings.MagicDNSBaseUrl } placeholder="example.ts.net" autocomplete="off"/>
+						<span id="magic-dns-save-indicator" class="magic-dns-save-indicator" aria-live="polite">Saving...</span>
+					</form>
+				</section>
+                <div class="settings-forms">
+                    <nav class="settings-actions flex gap-sm" aria-label="Settings navigation">
+                        <button
+                            class="settings-add"
+                            type="button"
+                            aria-label="Add app"
+                            hx-get="/htmx/settings/apps/new"
+                            hx-target="#app-form-list"
+                            hx-swap="beforeend"
+                        >
+                            @components.Plus("settings-add-icon")
+                        </button>
+                    </nav>
+                    <section id="app-forms" class="settings-app-forms" aria-label="Apps">
+                        <span id="apps-save-indicator" class="save-indicator" aria-live="polite"><span class="save-indicator-text">Saving...</span></span>
+                        <div id="app-form-list" class="settings-forms-list">
+                            for id, app := range apps.Apps {
+                                @AppForm(id, app)
+                            }
+                            if len(apps.Apps) == 0 {
+                                @AppForm(draftID, json_models.AppModel{})
+                            }
+                        </div>
+                    </section>
+                </div>
+			</div>
 		</section>
 	</main>
 }

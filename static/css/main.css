@@ -107,7 +107,7 @@ body {
 
 .button:focus-visible,
 .settings-add:focus-visible,
-.app-form input:focus-visible,
+input:not([type="hidden"]):focus-visible,
 .app-nginx-config:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
@@ -119,7 +119,6 @@ body {
   width: min(100%, 52rem);
   height: 100%;
   min-height: 0;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
   overflow: hidden;
 }
 
@@ -127,6 +126,48 @@ body {
   min-height: 0;
   flex-direction: column;
   align-items: center;
+}
+
+.settings-content {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.settings-magic-dns {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+}
+
+.settings-magic-dns-form {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 0.75rem;
+}
+
+.settings-magic-dns-form label {
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.magic-dns-save-indicator {
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+  opacity: 0;
+}
+
+.magic-dns-save-indicator.htmx-request {
+  opacity: 1;
 }
 
 .settings-add {
@@ -153,15 +194,19 @@ body {
   height: 1rem;
 }
 
-.settings-actions .button {
-  width: 100%;
+.settings-forms {
+  display: grid;
   min-width: 0;
+  min-height: 0;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  overflow: hidden;
 }
 
-.settings-forms {
-  position: relative;
+.settings-app-forms {
   min-width: 0;
-  overflow: hidden;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -169,11 +214,9 @@ body {
 
 .settings-forms-list {
   display: grid;
-  height: 100%;
-  overflow-y: auto;
   align-content: start;
   gap: 0.75rem;
-  padding: 2.25rem 0.75rem 0.75rem;
+  padding: 0.75rem;
 }
 
 .app-form {
@@ -192,17 +235,17 @@ body {
   gap: 0.5rem;
 }
 
-.app-form input:not([type="hidden"]) {
+input:not([type="hidden"]) {
   min-width: 0;
   padding: 0.625rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 0;
+  border-radius: 0;
   background: var(--input);
   color: var(--foreground-emphasis);
   font: inherit;
 }
 
-.app-form input::placeholder {
+input:not([type="hidden"])::placeholder {
   color: var(--foreground-muted);
 }
 
@@ -242,17 +285,31 @@ body {
   font-size: 0.75rem;
 }
 
+.nginx-config-error {
+  margin: 0;
+  color: var(--error);
+}
+
 .save-indicator {
-  position: absolute;
+  position: sticky;
   z-index: 1;
-  top: 0.75rem;
-  right: 0.75rem;
+  top: 0;
+  display: flex;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-elevated);
   color: var(--foreground-muted);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+}
+
+.save-indicator-text {
   opacity: 0;
 }
 
-.save-indicator.htmx-request {
+.save-indicator.htmx-request .save-indicator-text {
   opacity: 1;
 }
 
@@ -275,6 +332,10 @@ body {
 @media (max-width: 36rem) {
   .page {
     padding: 1rem;
+  }
+
+  .settings-magic-dns-form {
+    grid-template-columns: 1fr;
   }
 
   .app-form-fields {

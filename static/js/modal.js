@@ -58,13 +58,6 @@
     const target = event.target
     if (!(target instanceof Element)) return
 
-    const trigger = target.closest('[data-modal-open]')
-    if (trigger instanceof HTMLElement) {
-      event.preventDefault()
-      openModal(getModal(), trigger)
-      return
-    }
-
     const modal = target.closest('[data-modal]')
     if (!modal) return
     if (target.closest('[data-modal-close]') || target === modal.querySelector('.modal-viewport')) {
