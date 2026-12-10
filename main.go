@@ -61,6 +61,7 @@ func newHandlerWithApps(logger *slog.Logger, apps *services.AppsService) http.Ha
 	mux.Handle("GET /htmx/home", templ.Handler(pages.Home()))
 	mux.HandleFunc("GET /htmx/settings", settings.Fragment)
 	mux.HandleFunc("GET /htmx/settings/apps/new", settings.NewForm)
+	mux.HandleFunc("GET /htmx/settings/apps/{id}/nginx-config", settings.NginxConfig)
 	mux.Handle("GET /htmx/docs", templ.Handler(htmx.Docs()))
 	mux.Handle("GET /static/", http.FileServerFS(staticFiles))
 	mux.HandleFunc("GET /api/apps", api.List)

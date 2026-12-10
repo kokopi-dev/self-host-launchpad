@@ -72,6 +72,19 @@
     }
   })
 
+  document.addEventListener('htmx:after:swap', (event) => {
+    const trigger = event.target
+    const swapTarget = event.detail?.ctx?.target
+    if (
+      trigger instanceof HTMLElement &&
+      trigger.matches('[data-modal-open-on-swap]') &&
+      swapTarget instanceof Element &&
+      swapTarget.matches('[data-modal-body]')
+    ) {
+      openModal(getModal(), trigger)
+    }
+  })
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       closeModal()

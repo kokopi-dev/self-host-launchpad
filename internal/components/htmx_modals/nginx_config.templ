@@ -1,0 +1,23 @@
+package htmx_modals
+
+import (
+	"self-host-launchpad/internal/components"
+	"self-host-launchpad/internal/constants/json_models"
+)
+
+templ NginxConfig(id string, app json_models.AppModel) {
+	<header class="modal-header">
+		<h2 id="modal-title">Nginx config</h2>
+		<button class="modal-close" type="button" data-modal-close aria-label="Close modal">
+			@components.Cross("modal-close-icon")
+		</button>
+	</header>
+	<pre id={ "nginx-config-" + id } class="code-block"><code class="language-bash"># Name: { app.Name }
+# Port: { app.Port }
+# Description: { app.Description }
+# Documentation URL: { app.DocURL }</code></pre>
+	<div class="nginx-config-actions" data-copy-controls>
+		<button class="button outline-button" type="button" data-copy-target={ "#nginx-config-" + id }>Copy</button>
+		<span class="copy-status" data-copy-status aria-live="polite"></span>
+	</div>
+}

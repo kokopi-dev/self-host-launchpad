@@ -1,5 +1,6 @@
 @import "./theme.css";
 @import "./modal.css";
+@import "./code.css";
 
 @font-face {
   font-family: "Geist";
@@ -106,7 +107,8 @@ body {
 
 .button:focus-visible,
 .settings-add:focus-visible,
-.app-form input:focus-visible {
+.app-form input:focus-visible,
+.app-nginx-config:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
@@ -176,12 +178,18 @@ body {
 
 .app-form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.5rem;
   padding: 0.75rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--background);
+}
+
+.app-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
 }
 
 .app-form input:not([type="hidden"]) {
@@ -196,6 +204,42 @@ body {
 
 .app-form input::placeholder {
   color: var(--foreground-muted);
+}
+
+.app-nginx-config {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+  color: var(--foreground-emphasis);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+.app-nginx-config:hover {
+  border-color: var(--primary);
+  background: var(--primary-container);
+  color: var(--primary-container-foreground);
+}
+
+.nginx-config-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.copy-status {
+  min-height: 1rem;
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
 }
 
 .save-indicator {
@@ -233,7 +277,7 @@ body {
     padding: 1rem;
   }
 
-  .app-form {
+  .app-form-fields {
     grid-template-columns: 1fr;
   }
 }

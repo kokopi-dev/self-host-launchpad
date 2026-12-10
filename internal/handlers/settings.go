@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
+	"self-host-launchpad/internal/components/htmx_modals"
 	json_models "self-host-launchpad/internal/constants/json_models"
 	app_errors "self-host-launchpad/internal/errors"
 	"self-host-launchpad/internal/pages"
@@ -42,6 +43,16 @@ func (h *Settings) Fragment(w http.ResponseWriter, r *http.Request) {
 
 func (h *Settings) NewForm(w http.ResponseWriter, r *http.Request) {
 	templ.Handler(htmx.AppForm(newAppID(), json_models.AppModel{})).ServeHTTP(w, r)
+}
+
+func (h *Settings) NginxConfig(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	app, err := h.apps.Get(id)
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	templ.Handler(htmx_modals.NginxConfig(id, app)).ServeHTTP(w, r)
 }
 
 func (h *Settings) data() (json_models.LaunchConfigModel, string, error) {

@@ -10,4 +10,4 @@ function highlight(root = document) {
 }
 
 highlight();
-document.body.addEventListener("htmx:load", (event) => highlight(event.target));
+window.htmx?.onLoad((target) => highlight(target));
