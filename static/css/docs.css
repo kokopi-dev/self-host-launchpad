@@ -1,3 +1,4 @@
 .docs-content {
   width: min(100%, 44rem);
+  justify-self: center;
 }

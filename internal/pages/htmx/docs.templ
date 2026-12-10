@@ -2,7 +2,6 @@ package htmx
 
 templ Docs() {
 	<main id="page-content" class="page">
-		<link rel="stylesheet" href="/static/css/docs.css"/>
 		<section class="page-intro">
 			<h1>Docs</h1>
 			<p>Info on using the launchpad.</p>
@@ -31,6 +30,13 @@ templ Docs() {
 		</div>
 		<section class="docs-content" aria-label="Launchpad commands">
 			<pre class="code-block"><code class="language-bash">go run .</code></pre>
+
+            <h3>Refreshing Magic DNS Certs</h3>
+			<pre class="code-block"><code class="language-bash">
+#!/usr/bin/env bash
+sudo tailscale cert --cert-file=/etc/nginx/tailscale/second-ring.fossa-peacock.ts.net.crt --key-file=/etc/nginx/tailscale/second-ring.fossa-peacock.ts.net.key second-ring.fossa-peacock.ts.net
+sudo nginx -t && sudo systemctl reload nginx
+            </code></pre>
 		</section>
 	</main>
 }

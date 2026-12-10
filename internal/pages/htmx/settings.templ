@@ -17,12 +17,11 @@ templ Settings(apps json_models.LaunchConfigModel, draftID string) {
         </div>
 		<section class="settings-workspace">
 			<div class="settings-content">
-				<section class="settings-magic-dns" aria-label="Magic DNS settings">
-                    <div></div>
-					<form class="settings-magic-dns-form" hx-put="/api/settings" hx-trigger="input changed delay:2s from:input" hx-swap="none" hx-indicator="global #magic-dns-save-indicator">
+				<section class="app-config" aria-label="App configuration">
+					<div class="app-config-spacer"></div>
+					<form class="app-config-form" hx-put="/api/settings" hx-trigger="input changed delay:2s from:input" hx-swap="none">
 						<label for="magic-dns-base-url">Magic DNS base URL</label>
 						<input id="magic-dns-base-url" name="magic_dns_base_url" value={ apps.Settings.MagicDNSBaseUrl } placeholder="example.ts.net" autocomplete="off"/>
-						<span id="magic-dns-save-indicator" class="magic-dns-save-indicator" aria-live="polite">Saving...</span>
 					</form>
 				</section>
                 <div class="settings-forms">

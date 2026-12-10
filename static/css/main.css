@@ -1,6 +1,7 @@
 @import "./theme.css";
 @import "./modal.css";
 @import "./code.css";
+@import "./docs.css";
 
 @font-face {
   font-family: "Geist";
@@ -41,6 +42,7 @@ body {
   height: 100vh;
   gap: 1.5rem;
   padding: 2rem;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto 1fr;
   justify-items: center;
 }
@@ -136,38 +138,32 @@ input:not([type="hidden"]):focus-visible,
   gap: 0.75rem;
 }
 
-.settings-magic-dns {
+.app-config {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);
 }
 
-.settings-magic-dns-form {
+.app-config-form {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+  padding: 0.75rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  padding: 0.75rem;
 }
 
-.settings-magic-dns-form label {
+.app-config-form label,
+.app-config-form input {
+  grid-column: 1 / -1;
+}
+
+.app-config-form label {
   color: var(--foreground-muted);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.magic-dns-save-indicator {
-  color: var(--foreground-muted);
-  font-size: 0.75rem;
-  opacity: 0;
-}
-
-.magic-dns-save-indicator.htmx-request {
-  opacity: 1;
 }
 
 .settings-add {
@@ -334,7 +330,7 @@ input:not([type="hidden"])::placeholder {
     padding: 1rem;
   }
 
-  .settings-magic-dns-form {
+  .app-config-form {
     grid-template-columns: 1fr;
   }
 

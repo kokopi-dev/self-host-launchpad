@@ -1,5 +1,6 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env sh
+set -eu
 
-templ generate
-go run main.go
+ASSET_VERSION=$(git rev-parse --short=12 HEAD)
+export ASSET_VERSION
+exec go run .
