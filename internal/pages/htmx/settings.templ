@@ -47,7 +47,7 @@ templ AppForm(id string, app json_models.AppModel) {
 	<form class="app-form" hx-put="/api/apps" hx-trigger="input changed delay:2s from:input" hx-swap="none" hx-indicator="global #apps-save-indicator">
 		<input type="hidden" name="id" value={ id }/>
 		<input name="name" value={ app.Name } placeholder="Name" autocomplete="off"/>
-		<input name="url" type="url" value={ app.URL } placeholder="URL" autocomplete="off"/>
+		<input name="port" type="number" value={ app.Port } placeholder="Port" autocomplete="off"/>
 		<input name="description" value={ app.Description } placeholder="Description" autocomplete="off"/>
 		<input name="doc_url" type="url" value={ app.DocURL } placeholder="Documentation URL" autocomplete="off"/>
 	</form>

@@ -11,7 +11,7 @@ type SettingsModel struct {
 
 type AppModel struct {
 	Name        string `json:"name"`
-	URL         string `json:"url"`
+	Port        string `json:"port"`
 	Description string `json:"description,omitempty"`
 	DocURL      string `json:"doc_url,omitempty"`
 }

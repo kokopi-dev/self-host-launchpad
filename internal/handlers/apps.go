@@ -102,7 +102,7 @@ func (a *Apps) SaveForm(w http.ResponseWriter, r *http.Request) {
 	}
 	app := json_models.AppModel{
 		Name:        r.PostForm.Get("name"),
-		URL:         r.PostForm.Get("url"),
+		Port:        r.PostForm.Get("port"),
 		Description: r.PostForm.Get("description"),
 		DocURL:      r.PostForm.Get("doc_url"),
 	}

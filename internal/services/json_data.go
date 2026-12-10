@@ -205,25 +205,23 @@ func validateApp(app json_models.AppModel) error {
 	if strings.TrimSpace(app.Name) == "" {
 		return app_errors.BadRequest("name is required")
 	}
-	if strings.TrimSpace(app.URL) == "" {
-		return app_errors.BadRequest("url is required")
+	if strings.TrimSpace(app.Port) == "" {
+		return app_errors.BadRequest("port is required")
 	}
 	return validateDraft(app)
 }
 
 func validateDraft(app json_models.AppModel) error {
-	for name, value := range map[string]string{"url": app.URL, "doc_url": app.DocURL} {
-		if value == "" {
-			continue
-		}
-		parsed, err := url.ParseRequestURI(value)
-		if err != nil || parsed.Scheme == "" || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
-			return app_errors.BadRequest(name + " must be an absolute http or https URL")
-		}
+	if app.DocURL == "" {
+		return nil
+	}
+	parsed, err := url.ParseRequestURI(app.DocURL)
+	if err != nil || parsed.Scheme == "" || parsed.Host == "" || (parsed.Scheme != "http" && parsed.Scheme != "https") {
+		return app_errors.BadRequest("doc_url must be an absolute http or https URL")
 	}
 	return nil
 }
 
 func emptyApp(app json_models.AppModel) bool {
-	return strings.TrimSpace(app.Name) == "" && strings.TrimSpace(app.URL) == "" && strings.TrimSpace(app.Description) == "" && strings.TrimSpace(app.DocURL) == ""
+	return strings.TrimSpace(app.Name) == "" && strings.TrimSpace(app.Port) == "" && strings.TrimSpace(app.Description) == "" && strings.TrimSpace(app.DocURL) == ""
 }
