@@ -1,0 +1,19 @@
+{
+  "apps": {
+    "app_870f753296b5d77c": {
+      "name": "Drawnix",
+      "port": "7201",
+      "description": "Whiteboard",
+      "doc_url": "https://github.com/plait-board/drawnix/blob/develop/README_en.md"
+    },
+    "app_962a93a3d7ca3b95": {
+      "name": "Vikunja",
+      "port": "3457",
+      "description": "Kanban board",
+      "doc_url": "https://vikunja.io/docs/docker-walkthrough/"
+    }
+  },
+  "settings": {
+    "magic_dns_base_url": "astra-rei.flying-cat.ts.net"
+  }
+}

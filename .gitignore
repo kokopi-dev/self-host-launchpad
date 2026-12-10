@@ -1,10 +1,9 @@
 dist/
-data/
+data/settings.json
 .pi
 .agentgen.lock
 AGENTS.md
 tmp/
-data/
 *.pids
 *.db
 *.db-shm

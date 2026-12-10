@@ -29,7 +29,12 @@ templ Docs() {
 			</a>
 		</div>
 		<section class="docs-content" aria-label="Launchpad commands">
+            <h3>Setup</h3>
+            <p>Some <code>apps/</code> will contain example files. Copy <code>docker-compose.example</code> -> <code>docker-compose.yml</code> and <code>env.example</code> -> <code>.env</code> within folders that contain these.</p>
 			<pre class="code-block"><code class="language-bash">go run .</code></pre>
+
+            <h3>Tailscale Magic DNS</h3>
+            <a href="https://tailscale.com/docs/features/magicdns">https://tailscale.com/docs/features/magicdns</a>
 
             <h3>Refreshing Magic DNS Certs</h3>
 			<pre class="code-block"><code class="language-bash">

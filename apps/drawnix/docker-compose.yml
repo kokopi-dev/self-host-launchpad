@@ -4,7 +4,7 @@ services:
     image: pubuzhixing/drawnix:latest
     container_name: drawnix
     ports:
-      - '127.0.0.1:${PORT:-7200}:80'
+      - '127.0.0.1:7201:80'
     env_file:
       - .env
     restart: unless-stopped
