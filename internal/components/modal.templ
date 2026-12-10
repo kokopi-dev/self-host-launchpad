@@ -1,0 +1,20 @@
+package components
+
+templ Modal() {
+	<div class="modal" data-modal data-state="closed" aria-hidden="true" hidden>
+		<button class="modal-backdrop" type="button" data-modal-close aria-label="Close modal"></button>
+		<div class="modal-viewport">
+			<section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+				<div class="modal-body">
+					<header class="modal-header">
+						<h2 id="modal-title">Modal</h2>
+						<button class="modal-close" type="button" data-modal-close aria-label="Close modal">
+							@Cross("modal-close-icon")
+						</button>
+					</header>
+					<p>Modal system ready.</p>
+				</div>
+			</section>
+		</div>
+	</div>
+}
