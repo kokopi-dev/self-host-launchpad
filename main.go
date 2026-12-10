@@ -43,7 +43,7 @@ func main() {
 var staticFiles embed.FS
 
 func loadAppsService() (*services.AppsService, error) {
-	store := helpers.NewJSONFile[json_models.AppModel](filepath.Join("data", "apps.json"))
+	store := helpers.NewJSONFile[json_models.AppModel](filepath.Join("data", "settings.json"))
 	apps := services.NewAppsService(store)
 	if _, err := apps.LoadJson(); err != nil {
 		return nil, err
@@ -53,15 +53,18 @@ func loadAppsService() (*services.AppsService, error) {
 
 func newHandlerWithApps(logger *slog.Logger, apps *services.AppsService) http.Handler {
 	api := handlers.NewApps(apps)
+	settings := handlers.NewSettings(apps)
 	mux := http.NewServeMux()
 	mux.Handle("GET /{$}", templ.Handler(pages.Index()))
-	mux.Handle("GET /settings", templ.Handler(pages.SettingsPage()))
+	mux.HandleFunc("GET /settings", settings.Page)
 	mux.Handle("GET /docs", templ.Handler(pages.DocsPage()))
 	mux.Handle("GET /htmx/home", templ.Handler(pages.Home()))
-	mux.Handle("GET /htmx/settings", templ.Handler(htmx.Settings()))
+	mux.HandleFunc("GET /htmx/settings", settings.Fragment)
+	mux.HandleFunc("GET /htmx/settings/apps/new", settings.NewForm)
 	mux.Handle("GET /htmx/docs", templ.Handler(htmx.Docs()))
 	mux.Handle("GET /static/", http.FileServerFS(staticFiles))
 	mux.HandleFunc("GET /api/apps", api.List)
+	mux.HandleFunc("PUT /api/apps", api.SaveForm)
 	mux.HandleFunc("POST /api/apps", api.Create)
 	mux.HandleFunc("GET /api/apps/{id}", api.Get)
 	mux.HandleFunc("PUT /api/apps/{id}", api.Replace)

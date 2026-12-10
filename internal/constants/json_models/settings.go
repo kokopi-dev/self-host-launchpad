@@ -1,7 +1,12 @@
 package json_models
 
-type AppsJSONModel struct {
-	Apps map[string]AppModel `json:"apps"`
+type LaunchConfigModel struct {
+	Apps     map[string]AppModel `json:"apps"`
+	Settings SettingsModel       `json:"settings"`
+}
+
+type SettingsModel struct {
+	MagicDNSBaseUrl string `json:"magic_dns_base_url"`
 }
 
 type AppModel struct {

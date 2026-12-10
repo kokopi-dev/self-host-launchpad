@@ -1,7 +1,10 @@
 package pages
 
-import "self-host-launchpad/internal/pages/htmx"
+import (
+	"self-host-launchpad/internal/constants/json_models"
+	"self-host-launchpad/internal/pages/htmx"
+)
 
-templ SettingsPage() {
-	@Layout(htmx.Settings())
+templ SettingsPage(apps json_models.LaunchConfigModel, draftID string) {
+	@Layout(htmx.Settings(apps, draftID))
 }

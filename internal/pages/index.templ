@@ -12,7 +12,7 @@ templ Home() {
 		</section>
 		<div class="flex gap-sm">
 			<a
-				class="button settings-button"
+				class="button outline-button"
 				href="/settings"
 				hx-get="/htmx/settings"
 				hx-target="#page-content"
@@ -22,7 +22,7 @@ templ Home() {
 				Settings
 			</a>
 			<a
-				class="button docs-button"
+				class="button outline-button"
 				href="/docs"
 				hx-get="/htmx/docs"
 				hx-target="#page-content"
@@ -32,5 +32,6 @@ templ Home() {
 				Docs
 			</a>
 		</div>
+        <div></div>
 	</main>
 }

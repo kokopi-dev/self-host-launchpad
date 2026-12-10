@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 
+	json_models "self-host-launchpad/internal/constants/json_models"
 	app_errors "self-host-launchpad/internal/errors"
 	"self-host-launchpad/internal/services"
 )
@@ -88,6 +89,24 @@ func (a *Apps) Patch(w http.ResponseWriter, r *http.Request) {
 
 func (a *Apps) Delete(w http.ResponseWriter, r *http.Request) {
 	if err := a.service.Delete(r.PathValue("id")); err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (a *Apps) SaveForm(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest("invalid app form"))
+		return
+	}
+	app := json_models.AppModel{
+		Name:        r.PostForm.Get("name"),
+		URL:         r.PostForm.Get("url"),
+		Description: r.PostForm.Get("description"),
+		DocURL:      r.PostForm.Get("doc_url"),
+	}
+	if err := a.service.Save(r.PostForm.Get("id"), app); err != nil {
 		app_errors.WriteHTTPError(w, err)
 		return
 	}

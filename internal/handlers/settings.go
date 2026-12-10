@@ -1,0 +1,64 @@
+package handlers
+
+import (
+	"crypto/rand"
+	"fmt"
+	"net/http"
+
+	json_models "self-host-launchpad/internal/constants/json_models"
+	app_errors "self-host-launchpad/internal/errors"
+	"self-host-launchpad/internal/pages"
+	"self-host-launchpad/internal/pages/htmx"
+	"self-host-launchpad/internal/services"
+
+	"github.com/a-h/templ"
+)
+
+type Settings struct {
+	apps *services.AppsService
+}
+
+func NewSettings(apps *services.AppsService) *Settings {
+	return &Settings{apps: apps}
+}
+
+func (h *Settings) Page(w http.ResponseWriter, r *http.Request) {
+	apps, draftID, err := h.data()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	templ.Handler(pages.SettingsPage(apps, draftID)).ServeHTTP(w, r)
+}
+
+func (h *Settings) Fragment(w http.ResponseWriter, r *http.Request) {
+	apps, draftID, err := h.data()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	templ.Handler(htmx.Settings(apps, draftID)).ServeHTTP(w, r)
+}
+
+func (h *Settings) NewForm(w http.ResponseWriter, r *http.Request) {
+	templ.Handler(htmx.AppForm(newAppID(), json_models.AppModel{})).ServeHTTP(w, r)
+}
+
+func (h *Settings) data() (json_models.LaunchConfigModel, string, error) {
+	apps, err := h.apps.LoadJson()
+	if err != nil {
+		return json_models.LaunchConfigModel{}, "", err
+	}
+	if len(apps.Apps) != 0 {
+		return apps, "", nil
+	}
+	return apps, newAppID(), nil
+}
+
+func newAppID() string {
+	var value [8]byte
+	if _, err := rand.Read(value[:]); err != nil {
+		return "app"
+	}
+	return fmt.Sprintf("app_%x", value)
+}
