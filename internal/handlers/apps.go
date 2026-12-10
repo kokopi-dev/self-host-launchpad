@@ -1,0 +1,135 @@
+package handlers
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+
+	app_errors "self-host-launchpad/internal/errors"
+	"self-host-launchpad/internal/services"
+)
+
+const maxJSONBodyBytes = 1 << 20
+
+type Apps struct {
+	service *services.AppsService
+}
+
+func NewApps(service *services.AppsService) *Apps {
+	return &Apps{service: service}
+}
+
+func (a *Apps) List(w http.ResponseWriter, r *http.Request) {
+	apps, err := a.service.List()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	app_errors.WriteJSON(w, http.StatusOK, apps)
+}
+
+func (a *Apps) Get(w http.ResponseWriter, r *http.Request) {
+	app, err := a.service.Get(r.PathValue("id"))
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	app_errors.WriteJSON(w, http.StatusOK, app)
+}
+
+func (a *Apps) Create(w http.ResponseWriter, r *http.Request) {
+	body, err := readJSONObject(r)
+	if err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest(err.Error()))
+		return
+	}
+	id, rawApp, err := createAppRequest(body)
+	if err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest(err.Error()))
+		return
+	}
+	app, err := a.service.Create(id, rawApp)
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	w.Header().Set("Location", "/api/apps/"+id)
+	app_errors.WriteJSON(w, http.StatusCreated, app)
+}
+
+func (a *Apps) Replace(w http.ResponseWriter, r *http.Request) {
+	rawApp, err := readJSONBody(r)
+	if err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest(err.Error()))
+		return
+	}
+	app, err := a.service.Replace(r.PathValue("id"), rawApp)
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	app_errors.WriteJSON(w, http.StatusOK, app)
+}
+
+func (a *Apps) Patch(w http.ResponseWriter, r *http.Request) {
+	patch, err := readJSONBody(r)
+	if err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest(err.Error()))
+		return
+	}
+	app, err := a.service.Patch(r.PathValue("id"), patch)
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	app_errors.WriteJSON(w, http.StatusOK, app)
+}
+
+func (a *Apps) Delete(w http.ResponseWriter, r *http.Request) {
+	if err := a.service.Delete(r.PathValue("id")); err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func readJSONBody(r *http.Request) ([]byte, error) {
+	body, err := io.ReadAll(io.LimitReader(r.Body, maxJSONBodyBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(body) > maxJSONBodyBytes {
+		return nil, errors.New("request body exceeds 1 MiB")
+	}
+	if !json.Valid(body) {
+		return nil, errors.New("request body is not valid JSON")
+	}
+	return body, nil
+}
+
+func readJSONObject(r *http.Request) (map[string]json.RawMessage, error) {
+	body, err := readJSONBody(r)
+	if err != nil {
+		return nil, err
+	}
+	var object map[string]json.RawMessage
+	if err := json.Unmarshal(body, &object); err != nil || object == nil {
+		return nil, errors.New("request body must be a JSON object")
+	}
+	return object, nil
+}
+
+func createAppRequest(body map[string]json.RawMessage) (string, []byte, error) {
+	idJSON, ok := body["id"]
+	if !ok {
+		return "", nil, errors.New("id is required")
+	}
+	var id string
+	if err := json.Unmarshal(idJSON, &id); err != nil {
+		return "", nil, errors.New("id must be a string")
+	}
+	delete(body, "id")
+	rawApp, err := json.Marshal(body)
+	return id, rawApp, err
+}

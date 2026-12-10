@@ -1,0 +1,56 @@
+:root {
+  color-scheme: dark;
+
+  /* Backgrounds */
+  --background: #1a191b;
+  --surface: #222024;
+  --surface-elevated: #2b282f;
+  --surface-hover: #343039;
+
+  /* Text */
+  --foreground: #bab3c5;
+  --foreground-emphasis: #e6e0ed;
+  --foreground-muted: #96909f;
+  --foreground-disabled: #625d69;
+
+  /* Borders */
+  --border: #403a47;
+  --border-strong: #625969;
+
+  /* Primary — Soft Lavender */
+  --primary: #c5b5df;
+  --primary-foreground: #1a191b;
+  --primary-hover: #d5c7eb;
+  --primary-container: #40354e;
+  --primary-container-foreground: #d5c7eb;
+
+  /* Secondary — Dusty Violet */
+  --secondary: #8979a2;
+  --secondary-foreground: #1a191b;
+
+  /* Tertiary — Muted Champagne */
+  --tertiary: #d4bb91;
+  --tertiary-foreground: #1a191b;
+  --tertiary-hover: #e4ceaa;
+  --tertiary-muted: #ac9168;
+  --tertiary-container: #4a3d2c;
+  --tertiary-container-foreground: #e4ceaa;
+  --tertiary-subtle: #302820;
+
+  /* Semantic Colors */
+  --success: #a4c5ae;
+  --warning: #e0aa80;
+  --error: #d8a0a9;
+  --info: #a5bbd8;
+
+  /* Interactive Elements */
+  --ring: #c5b5df;
+  --input: #2b282f;
+  --selection: #40354e;
+  --selection-foreground: #e6e0ed;
+
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}

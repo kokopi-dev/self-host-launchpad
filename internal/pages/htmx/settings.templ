@@ -1,0 +1,32 @@
+package htmx
+
+templ Settings() {
+	<main id="page-content" class="page">
+		<section class="page-intro">
+			<h1>Settings</h1>
+			<p class="page-subtitle-placeholder" aria-hidden="true">Modify apps, check statuses, etc.</p>
+		</section>
+		<div class="flex gap-sm">
+			<a
+				class="button home-button"
+				href="/"
+				hx-get="/htmx/home"
+				hx-target="#page-content"
+				hx-swap="outerHTML"
+				hx-push-url="/"
+			>
+				Home
+			</a>
+			<a
+				class="button docs-button"
+				href="/docs"
+				hx-get="/htmx/docs"
+				hx-target="#page-content"
+				hx-swap="outerHTML"
+				hx-push-url="/docs"
+			>
+				Docs
+			</a>
+		</div>
+	</main>
+}

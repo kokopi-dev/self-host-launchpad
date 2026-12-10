@@ -1,0 +1,37 @@
+package htmx
+
+templ Docs() {
+	<main id="page-content" class="page">
+		<link rel="stylesheet" href="/static/css/docs.css"/>
+		<script type="module" src="/static/js/docs-highlight.js"></script>
+		<section class="page-intro">
+			<h1>Docs</h1>
+			<p>Info on using the launchpad.</p>
+		</section>
+		<div class="flex gap-sm">
+			<a
+				class="button home-button"
+				href="/"
+				hx-get="/htmx/home"
+				hx-target="#page-content"
+				hx-swap="outerHTML"
+				hx-push-url="/"
+			>
+				Home
+			</a>
+			<a
+				class="button settings-button"
+				href="/settings"
+				hx-get="/htmx/settings"
+				hx-target="#page-content"
+				hx-swap="outerHTML"
+				hx-push-url="/settings"
+			>
+				Settings
+			</a>
+		</div>
+		<section class="docs-content" aria-label="Launchpad commands">
+			<pre class="code-block"><code class="language-bash">go run .</code></pre>
+		</section>
+	</main>
+}

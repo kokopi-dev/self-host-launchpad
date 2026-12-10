@@ -1,0 +1,36 @@
+package pages
+
+templ Index() {
+	@Layout(Home())
+}
+
+templ Home() {
+	<main id="page-content" class="page">
+		<section class="page-intro">
+			<h1>Self Hosted Apps</h1>
+			<p>Regaining privacy.</p>
+		</section>
+		<div class="flex gap-sm">
+			<a
+				class="button settings-button"
+				href="/settings"
+				hx-get="/htmx/settings"
+				hx-target="#page-content"
+				hx-swap="outerHTML"
+				hx-push-url="/settings"
+			>
+				Settings
+			</a>
+			<a
+				class="button docs-button"
+				href="/docs"
+				hx-get="/htmx/docs"
+				hx-target="#page-content"
+				hx-swap="outerHTML"
+				hx-push-url="/docs"
+			>
+				Docs
+			</a>
+		</div>
+	</main>
+}

@@ -1,0 +1,49 @@
+.docs-content {
+  width: min(100%, 44rem);
+}
+
+.code-block {
+  overflow-x: auto;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--foreground-emphasis);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.code-block .hljs {
+  background: transparent;
+  color: inherit;
+}
+
+.code-block .hljs-keyword,
+.code-block .hljs-meta {
+  color: #ff7b72;
+}
+
+.code-block .hljs-built_in {
+  color: #ffa657;
+}
+
+.code-block .hljs-comment {
+  color: #8b949e;
+}
+
+.code-block .hljs-string {
+  color: #a5d6ff;
+}
+
+.code-block .hljs-variable,
+.code-block .hljs-number {
+  color: #79c0ff;
+}
+
+.code-block .hljs-title,
+.code-block .hljs-function {
+  color: #d2a8ff;
+}

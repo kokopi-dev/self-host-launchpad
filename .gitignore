@@ -1,0 +1,17 @@
+dist/
+data/
+.pi
+.agentgen.lock
+AGENTS.md
+tmp/
+data/
+*.pids
+*.db
+*.db-shm
+*.db-wal
+.env
+*_templ.go
+node_modules/
+build/*
+static/uploads/
+static/js/*.map
