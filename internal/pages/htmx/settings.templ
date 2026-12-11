@@ -55,7 +55,23 @@ templ Settings(apps json_models.LaunchConfigModel, draftID string) {
 }
 
 templ AppForm(id string, app json_models.AppModel) {
-	<form class="app-form" hx-put="/api/apps" hx-trigger="input changed delay:2s from:input" hx-swap="none" hx-indicator="global #apps-save-indicator">
+	<form class="app-form" data-app-form data-app-id={ id } hx-put="/api/apps" hx-trigger="input changed delay:2s from:input" hx-swap="none" hx-indicator="global #apps-save-indicator">
+		<div class="app-form-actions">
+			<button class="app-drag-handle" type="button" data-app-drag-handle aria-label={ "Reorder " + app.Name } title="Drag to reorder">
+				@components.GripVertical("app-drag-icon")
+			</button>
+			<button
+				class="app-nginx-config"
+				type="button"
+				aria-label={ "Show Nginx config for " + app.Name }
+				hx-get={ "/htmx/settings/apps/" + id + "/nginx-config" }
+				hx-target="[data-modal-body]"
+				hx-swap="innerHTML"
+				data-modal-open-on-swap
+			>
+				NG
+			</button>
+		</div>
 		<div class="app-form-fields">
 			<input type="hidden" name="id" value={ id }/>
 			<input name="name" value={ app.Name } placeholder="Name" autocomplete="off"/>
@@ -68,16 +84,5 @@ templ AppForm(id string, app json_models.AppModel) {
 				<input name="client_max_body_size_mb" type="number" min="0" step="1" placeholder="Upload limit (MB)" aria-label="Upload limit in MB, empty omits the Nginx setting" autocomplete="off"/>
 			}
 		</div>
-		<button
-			class="app-nginx-config"
-			type="button"
-			aria-label={ "Show Nginx config for " + app.Name }
-			hx-get={ "/htmx/settings/apps/" + id + "/nginx-config" }
-			hx-target="[data-modal-body]"
-			hx-swap="innerHTML"
-			data-modal-open-on-swap
-		>
-			NG
-		</button>
 	</form>
 }

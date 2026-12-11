@@ -15,4 +15,5 @@ type AppModel struct {
 	Description         string `json:"description,omitempty"`
 	DocURL              string `json:"doc_url,omitempty"`
 	ClientMaxBodySizeMB *int   `json:"client_max_body_size_mb,omitempty"`
+	SortOrder           int    `json:"sort_order,omitempty"`
 }

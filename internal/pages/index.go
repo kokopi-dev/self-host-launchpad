@@ -19,6 +19,17 @@ func sortedHomeApps(apps map[string]json_models.AppModel) []homeAppEntry {
 		entries = append(entries, homeAppEntry{ID: id, App: app})
 	}
 	sort.Slice(entries, func(i, j int) bool {
+		leftOrder := entries[i].App.SortOrder
+		rightOrder := entries[j].App.SortOrder
+		if leftOrder != rightOrder {
+			if leftOrder == 0 {
+				return false
+			}
+			if rightOrder == 0 {
+				return true
+			}
+			return leftOrder < rightOrder
+		}
 		left := strings.ToLower(strings.TrimSpace(entries[i].App.Name))
 		right := strings.ToLower(strings.TrimSpace(entries[j].App.Name))
 		if left == right {

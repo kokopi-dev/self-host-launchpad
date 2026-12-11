@@ -15,6 +15,10 @@ import (
 
 const maxJSONBodyBytes = 1 << 20
 
+type reorderAppsRequest struct {
+	IDs []string `json:"ids"`
+}
+
 type Apps struct {
 	service *services.AppsService
 }
@@ -91,6 +95,24 @@ func (a *Apps) Patch(w http.ResponseWriter, r *http.Request) {
 
 func (a *Apps) Delete(w http.ResponseWriter, r *http.Request) {
 	if err := a.service.Delete(r.PathValue("id")); err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (a *Apps) Reorder(w http.ResponseWriter, r *http.Request) {
+	body, err := readJSONBody(r)
+	if err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest(err.Error()))
+		return
+	}
+	var request reorderAppsRequest
+	if err := json.Unmarshal(body, &request); err != nil || request.IDs == nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest("invalid app order"))
+		return
+	}
+	if err := a.service.Reorder(request.IDs); err != nil {
 		app_errors.WriteHTTPError(w, err)
 		return
 	}

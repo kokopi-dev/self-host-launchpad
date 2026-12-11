@@ -84,7 +84,39 @@ func (s *AppsService) Save(id string, app json_models.AppModel) error {
 		s.store.RemoveJSONKeyValue(apps.Apps, id)
 		return s.save(apps)
 	}
+	if existing, ok := apps.Apps[id]; ok {
+		app.SortOrder = existing.SortOrder
+	} else {
+		app.SortOrder = nextSortOrder(apps.Apps)
+	}
 	s.store.AddJSONKeyValue(apps.Apps, id, app)
+	return s.save(apps)
+}
+
+func (s *AppsService) Reorder(ids []string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	apps, err := s.loadJSON()
+	if err != nil {
+		return err
+	}
+	if len(ids) != len(apps.Apps) {
+		return app_errors.BadRequest("app order must include every app exactly once")
+	}
+	seen := make(map[string]struct{}, len(ids))
+	for index, id := range ids {
+		if _, ok := apps.Apps[id]; !ok {
+			return app_errors.BadRequest("app order contains an unknown app")
+		}
+		if _, ok := seen[id]; ok {
+			return app_errors.BadRequest("app order contains duplicate apps")
+		}
+		seen[id] = struct{}{}
+		app := apps.Apps[id]
+		app.SortOrder = index + 1
+		apps.Apps[id] = app
+	}
 	return s.save(apps)
 }
 
@@ -115,9 +147,11 @@ func (s *AppsService) Patch(id string, patch []byte) (json_models.AppModel, erro
 	if !ok {
 		return json_models.AppModel{}, app_errors.NotFound(fmt.Sprintf("app %q not found", id))
 	}
+	sortOrder := app.SortOrder
 	if err := helpers.JsonModelEncode(patch, &app); err != nil {
 		return json_models.AppModel{}, app_errors.BadRequest("invalid app JSON")
 	}
+	app.SortOrder = sortOrder
 	if err := validateApp(app); err != nil {
 		return json_models.AppModel{}, err
 	}
@@ -161,12 +195,17 @@ func (s *AppsService) write(id string, rawApp []byte, replace bool) (json_models
 	if err != nil {
 		return json_models.AppModel{}, err
 	}
-	_, exists := apps.Apps[id]
+	existing, exists := apps.Apps[id]
 	if !replace && exists {
 		return json_models.AppModel{}, app_errors.Conflict(fmt.Sprintf("app %q already exists", id))
 	}
 	if replace && !exists {
 		return json_models.AppModel{}, app_errors.NotFound(fmt.Sprintf("app %q not found", id))
+	}
+	if exists {
+		app.SortOrder = existing.SortOrder
+	} else {
+		app.SortOrder = nextSortOrder(apps.Apps)
 	}
 	s.store.AddJSONKeyValue(apps.Apps, id, app)
 	return app, s.save(apps)
@@ -204,6 +243,16 @@ func (s *AppsService) save(config json_models.LaunchConfigModel) error {
 		return fmt.Errorf("write settings data: %w", err)
 	}
 	return nil
+}
+
+func nextSortOrder(apps map[string]json_models.AppModel) int {
+	next := 1
+	for _, app := range apps {
+		if app.SortOrder >= next {
+			next = app.SortOrder + 1
+		}
+	}
+	return next
 }
 
 func validID(id string) error {

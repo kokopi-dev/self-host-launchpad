@@ -124,6 +124,7 @@ body {
 .button:focus-visible,
 .settings-add:focus-visible,
 input:not([type="hidden"]):focus-visible,
+.app-drag-handle:focus-visible,
 .app-nginx-config:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
@@ -295,12 +296,64 @@ input:not([type="hidden"]):focus-visible,
 
 .app-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 0.5rem;
   padding: 0.75rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--background);
+  transition: border-color 150ms ease, opacity 150ms ease, transform 150ms ease;
+}
+
+.app-form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.app-drag-handle,
+.app-nginx-config {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+  color: var(--foreground-emphasis);
+  cursor: pointer;
+}
+
+.app-drag-handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.app-drag-handle:hover {
+  border-color: var(--tertiary-muted);
+  background: var(--tertiary-subtle);
+  color: var(--tertiary-container-foreground);
+}
+
+.app-drag-handle:active,
+.app-form.is-keyboard-dragging .app-drag-handle {
+  cursor: grabbing;
+}
+
+.app-drag-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.app-form.is-dragging {
+  opacity: 0.45;
+}
+
+.app-form.is-drag-over {
+  border-color: var(--primary);
+  transform: translateY(-0.125rem);
 }
 
 .app-form-fields {
@@ -324,17 +377,6 @@ input:not([type="hidden"])::placeholder {
 }
 
 .app-nginx-config {
-  display: inline-flex;
-  width: 2.5rem;
-  height: 2.5rem;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface-elevated);
-  color: var(--foreground-emphasis);
-  cursor: pointer;
   font: inherit;
   font-size: 0.625rem;
   font-weight: 600;
@@ -383,7 +425,8 @@ input:not([type="hidden"])::placeholder {
   opacity: 0;
 }
 
-.save-indicator.htmx-request .save-indicator-text {
+.save-indicator.htmx-request .save-indicator-text,
+.save-indicator[data-reorder-saving] .save-indicator-text {
   opacity: 1;
 }
 
