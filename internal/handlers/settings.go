@@ -42,6 +42,24 @@ func (h *Settings) Fragment(w http.ResponseWriter, r *http.Request) {
 	templ.Handler(htmx.Settings(apps, draftID)).ServeHTTP(w, r)
 }
 
+func (h *Settings) HomePage(w http.ResponseWriter, r *http.Request) {
+	apps, err := h.apps.LoadJson()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	templ.Handler(pages.Index(apps)).ServeHTTP(w, r)
+}
+
+func (h *Settings) HomeFragment(w http.ResponseWriter, r *http.Request) {
+	apps, err := h.apps.LoadJson()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	templ.Handler(pages.Home(apps)).ServeHTTP(w, r)
+}
+
 func (h *Settings) DocsPage(w http.ResponseWriter, r *http.Request) {
 	magicDNSBaseURL, err := h.docsMagicDNSBaseURL()
 	if err != nil {

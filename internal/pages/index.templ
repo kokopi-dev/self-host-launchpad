@@ -1,10 +1,12 @@
 package pages
 
-templ Index() {
-	@Layout(Home())
+import "self-host-launchpad/internal/constants/json_models"
+
+templ Index(apps json_models.LaunchConfigModel) {
+	@Layout(Home(apps))
 }
 
-templ Home() {
+templ Home(apps json_models.LaunchConfigModel) {
 	<main id="page-content" class="page">
 		<section class="page-intro">
 			<h1>Self Hosted Apps</h1>
@@ -32,6 +34,22 @@ templ Home() {
 				Docs
 			</a>
 		</div>
-        <div></div>
+		<section class="home-apps" aria-label="Self-hosted apps">
+			if len(apps.Apps) == 0 {
+				<p class="home-empty">No apps configured. Add one in <a href="/settings">Settings</a>.</p>
+			} else {
+				<div class="home-app-list">
+					for index, entry := range sortedHomeApps(apps.Apps) {
+						<article class="home-app-card" style={ cardAnimationDelay(index) }>
+							<a class="button accent-button home-app-link" href={ appURL(apps.Settings.MagicDNSBaseUrl, entry.App.Port) } target="_blank" rel="noopener noreferrer">{ entry.App.Name }</a>
+							<p class="home-app-description">{ entry.App.Description }</p>
+							if entry.App.DocURL != "" {
+								<a class="home-app-doc" href={ entry.App.DocURL } target="_blank" rel="noopener noreferrer">Documentation</a>
+							}
+						</article>
+					}
+				</div>
+			}
+		</section>
 	</main>
 }

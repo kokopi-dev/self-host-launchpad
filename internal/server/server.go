@@ -11,11 +11,8 @@ import (
 	"self-host-launchpad/internal/constants/json_models"
 	"self-host-launchpad/internal/handlers"
 	"self-host-launchpad/internal/helpers"
-	"self-host-launchpad/internal/pages"
 	"self-host-launchpad/internal/services"
 	"time"
-
-	"github.com/a-h/templ"
 )
 
 func Run() error {
@@ -50,10 +47,10 @@ func newHandlerWithApps(logger *slog.Logger, apps *services.AppsService) http.Ha
 	api := handlers.NewApps(apps)
 	settings := handlers.NewSettings(apps)
 	mux := http.NewServeMux()
-	mux.Handle("GET /{$}", templ.Handler(pages.Index()))
+	mux.HandleFunc("GET /{$}", settings.HomePage)
 	mux.HandleFunc("GET /settings", settings.Page)
 	mux.HandleFunc("GET /docs", settings.DocsPage)
-	mux.Handle("GET /htmx/home", templ.Handler(pages.Home()))
+	mux.HandleFunc("GET /htmx/home", settings.HomeFragment)
 	mux.HandleFunc("GET /htmx/settings", settings.Fragment)
 	mux.HandleFunc("GET /htmx/settings/apps/new", settings.NewForm)
 	mux.HandleFunc("GET /htmx/settings/apps/{id}/nginx-config", settings.NginxConfig)

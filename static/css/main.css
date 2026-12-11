@@ -96,6 +96,20 @@ body {
   background: var(--primary-hover);
 }
 
+.accent-button {
+  border-color: var(--tertiary-muted);
+  background: linear-gradient(135deg, var(--tertiary-subtle), var(--surface-elevated));
+  color: var(--tertiary-container-foreground);
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.accent-button:hover {
+  border-color: var(--tertiary-hover);
+  background: linear-gradient(135deg, var(--tertiary-container), var(--tertiary-subtle));
+  color: var(--tertiary-hover);
+  transform: translateY(-1px);
+}
+
 .outline-button {
   background: var(--surface-elevated);
   color: var(--foreground-emphasis);
@@ -115,6 +129,70 @@ input:not([type="hidden"]):focus-visible,
   outline-offset: 3px;
 }
 
+
+.home-apps {
+  width: min(100%, 52rem);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.home-app-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  align-content: start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.home-app-card {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  animation: home-card-enter 360ms ease-out var(--card-delay, 0ms) both;
+}
+
+.home-app-link {
+  width: 100%;
+}
+
+.home-app-description {
+  min-height: 1.5rem;
+  margin: 0;
+  color: var(--foreground);
+}
+
+.home-app-doc,
+.home-empty a {
+  color: var(--primary-container-foreground);
+}
+
+.home-app-doc:hover,
+.home-empty a:hover {
+  color: var(--primary-hover);
+}
+
+.home-empty {
+  margin: 0;
+  padding: 1rem;
+  color: var(--foreground-muted);
+  text-align: center;
+}
+
+@keyframes home-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 .settings-workspace {
   display: grid;
@@ -340,7 +418,8 @@ input:not([type="hidden"])::placeholder {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-slide-down {
+  .animate-fade-slide-down,
+  .home-app-card {
     animation: none;
   }
 }
