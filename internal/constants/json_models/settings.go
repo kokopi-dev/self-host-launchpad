@@ -10,8 +10,9 @@ type SettingsModel struct {
 }
 
 type AppModel struct {
-	Name        string `json:"name"`
-	Port        string `json:"port"`
-	Description string `json:"description,omitempty"`
-	DocURL      string `json:"doc_url,omitempty"`
+	Name                string `json:"name"`
+	Port                string `json:"port"`
+	Description         string `json:"description,omitempty"`
+	DocURL              string `json:"doc_url,omitempty"`
+	ClientMaxBodySizeMB *int   `json:"client_max_body_size_mb,omitempty"`
 }

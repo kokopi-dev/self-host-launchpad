@@ -5,6 +5,8 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strconv"
+	"strings"
 
 	json_models "self-host-launchpad/internal/constants/json_models"
 	app_errors "self-host-launchpad/internal/errors"
@@ -100,17 +102,35 @@ func (a *Apps) SaveForm(w http.ResponseWriter, r *http.Request) {
 		app_errors.WriteHTTPError(w, app_errors.BadRequest("invalid app form"))
 		return
 	}
+	clientMaxBodySizeMB, err := parseOptionalNonNegativeInt(r.PostForm.Get("client_max_body_size_mb"))
+	if err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest("client_max_body_size_mb must be a non-negative integer"))
+		return
+	}
 	app := json_models.AppModel{
-		Name:        r.PostForm.Get("name"),
-		Port:        r.PostForm.Get("port"),
-		Description: r.PostForm.Get("description"),
-		DocURL:      r.PostForm.Get("doc_url"),
+		Name:                r.PostForm.Get("name"),
+		Port:                r.PostForm.Get("port"),
+		Description:         r.PostForm.Get("description"),
+		DocURL:              r.PostForm.Get("doc_url"),
+		ClientMaxBodySizeMB: clientMaxBodySizeMB,
 	}
 	if err := a.service.Save(r.PostForm.Get("id"), app); err != nil {
 		app_errors.WriteHTTPError(w, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func parseOptionalNonNegativeInt(value string) (*int, error) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return nil, nil
+	}
+	parsed, err := strconv.Atoi(value)
+	if err != nil || parsed < 0 {
+		return nil, errors.New("not a non-negative integer")
+	}
+	return &parsed, nil
 }
 
 func readJSONBody(r *http.Request) ([]byte, error) {

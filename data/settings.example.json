@@ -1,5 +1,19 @@
 {
   "apps": {
+    "app_2e94c5e64b332576": {
+      "name": "Penpot",
+      "port": "6767",
+      "description": "Design board",
+      "doc_url": "https://help.penpot.app/technical-guide/getting-started/docker/",
+      "client_max_body_size_mb": 350
+    },
+    "app_32106a4e882f68d3": {
+      "name": "Filebrowser Quantum",
+      "port": "7301",
+      "description": "File storage",
+      "doc_url": "https://filebrowserquantum.com/en/docs/getting-started/docker/#step-3-create-docker-compose",
+      "client_max_body_size_mb": 0
+    },
     "app_870f753296b5d77c": {
       "name": "Drawnix",
       "port": "7201",

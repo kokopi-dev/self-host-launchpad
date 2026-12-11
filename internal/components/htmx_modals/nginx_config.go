@@ -23,12 +23,21 @@ func NewNginxConfigData(app json_models.AppModel, settings json_models.SettingsM
 		return NginxConfigData{Error: "Magic DNS base URL is required"}
 	}
 
+	clientMaxBodySize := ""
+	if app.ClientMaxBodySizeMB != nil {
+		if *app.ClientMaxBodySizeMB == 0 {
+			clientMaxBodySize = "    client_max_body_size 0;\n\n"
+		} else {
+			clientMaxBodySize = fmt.Sprintf("    client_max_body_size %dm;\n\n", *app.ClientMaxBodySizeMB)
+		}
+	}
+
 	return NginxConfigData{Text: fmt.Sprintf(`# %s
 server {
     listen %d ssl;
     server_name %s;
 
-    ssl_certificate /etc/nginx/certs/tailscale/%s.crt;
+%s    ssl_certificate /etc/nginx/certs/tailscale/%s.crt;
     ssl_certificate /etc/nginx/certs/tailscale/%s.key;
 
     location / {
@@ -41,5 +50,5 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
-}`, app.Name, port-1, magicDNSBaseURL, magicDNSBaseURL, magicDNSBaseURL, port)}
+}`, app.Name, port-1, magicDNSBaseURL, clientMaxBodySize, magicDNSBaseURL, magicDNSBaseURL, port)}
 }

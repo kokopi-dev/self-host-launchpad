@@ -224,6 +224,9 @@ func validateApp(app json_models.AppModel) error {
 }
 
 func validateDraft(app json_models.AppModel) error {
+	if app.ClientMaxBodySizeMB != nil && *app.ClientMaxBodySizeMB < 0 {
+		return app_errors.BadRequest("client_max_body_size_mb must be a non-negative integer")
+	}
 	if app.DocURL == "" {
 		return nil
 	}
@@ -235,5 +238,5 @@ func validateDraft(app json_models.AppModel) error {
 }
 
 func emptyApp(app json_models.AppModel) bool {
-	return strings.TrimSpace(app.Name) == "" && strings.TrimSpace(app.Port) == "" && strings.TrimSpace(app.Description) == "" && strings.TrimSpace(app.DocURL) == ""
+	return strings.TrimSpace(app.Name) == "" && strings.TrimSpace(app.Port) == "" && strings.TrimSpace(app.Description) == "" && strings.TrimSpace(app.DocURL) == "" && app.ClientMaxBodySizeMB == nil
 }

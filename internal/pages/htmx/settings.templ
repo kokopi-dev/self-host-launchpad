@@ -40,8 +40,8 @@ templ Settings(apps json_models.LaunchConfigModel, draftID string) {
                     <section id="app-forms" class="settings-app-forms" aria-label="Apps">
                         <span id="apps-save-indicator" class="save-indicator" aria-live="polite"><span class="save-indicator-text">Saving...</span></span>
                         <div id="app-form-list" class="settings-forms-list">
-                            for id, app := range apps.Apps {
-                                @AppForm(id, app)
+                            for _, entry := range sortedAppFormEntries(apps.Apps) {
+                                @AppForm(entry.ID, entry.App)
                             }
                             if len(apps.Apps) == 0 {
                                 @AppForm(draftID, json_models.AppModel{})
@@ -62,6 +62,11 @@ templ AppForm(id string, app json_models.AppModel) {
 			<input name="port" type="number" value={ app.Port } placeholder="Port" autocomplete="off"/>
 			<input name="description" value={ app.Description } placeholder="Description" autocomplete="off"/>
 			<input name="doc_url" type="url" value={ app.DocURL } placeholder="Documentation URL" autocomplete="off"/>
+			if app.ClientMaxBodySizeMB != nil {
+				<input name="client_max_body_size_mb" type="number" min="0" step="1" value={ *app.ClientMaxBodySizeMB } placeholder="Upload limit (MB)" aria-label="Upload limit in MB, empty omits the Nginx setting" autocomplete="off"/>
+			} else {
+				<input name="client_max_body_size_mb" type="number" min="0" step="1" placeholder="Upload limit (MB)" aria-label="Upload limit in MB, empty omits the Nginx setting" autocomplete="off"/>
+			}
 		</div>
 		<button
 			class="app-nginx-config"
