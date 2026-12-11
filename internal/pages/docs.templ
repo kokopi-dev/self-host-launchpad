@@ -2,6 +2,6 @@ package pages
 
 import "self-host-launchpad/internal/pages/htmx"
 
-templ DocsPage() {
-	@Layout(htmx.Docs())
+templ DocsPage(magicDNSBaseURL string) {
+	@Layout(htmx.Docs(magicDNSBaseURL))
 }

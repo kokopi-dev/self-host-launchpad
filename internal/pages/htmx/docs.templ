@@ -1,6 +1,6 @@
 package htmx
 
-templ Docs() {
+templ Docs(magicDNSBaseURL string) {
 	<main id="page-content" class="page">
 		<section class="page-intro">
 			<h1>Docs</h1>
@@ -40,7 +40,7 @@ templ Docs() {
             <h3>Refreshing Magic DNS Certs</h3>
 			<pre class="code-block"><code class="language-bash">
 #!/usr/bin/env bash
-sudo tailscale cert --cert-file=/etc/nginx/tailscale/&lt;your_magic_dns_name.ts.net&gt;.crt --key-file=/etc/nginx/tailscale/&lt;your_magic_dns_name.ts.net&gt;.key &lt;your_magic_dns_name.ts.net&gt;
+sudo tailscale cert --cert-file=/etc/nginx/tailscale/{ magicDNSBaseURL }.crt --key-file=/etc/nginx/tailscale/{ magicDNSBaseURL }.key { magicDNSBaseURL }
 sudo nginx -t && sudo systemctl reload nginx
             </code></pre>
 		</section>

@@ -12,7 +12,6 @@ import (
 	"self-host-launchpad/internal/handlers"
 	"self-host-launchpad/internal/helpers"
 	"self-host-launchpad/internal/pages"
-	"self-host-launchpad/internal/pages/htmx"
 	"self-host-launchpad/internal/services"
 	"time"
 
@@ -53,12 +52,12 @@ func newHandlerWithApps(logger *slog.Logger, apps *services.AppsService) http.Ha
 	mux := http.NewServeMux()
 	mux.Handle("GET /{$}", templ.Handler(pages.Index()))
 	mux.HandleFunc("GET /settings", settings.Page)
-	mux.Handle("GET /docs", templ.Handler(pages.DocsPage()))
+	mux.HandleFunc("GET /docs", settings.DocsPage)
 	mux.Handle("GET /htmx/home", templ.Handler(pages.Home()))
 	mux.HandleFunc("GET /htmx/settings", settings.Fragment)
 	mux.HandleFunc("GET /htmx/settings/apps/new", settings.NewForm)
 	mux.HandleFunc("GET /htmx/settings/apps/{id}/nginx-config", settings.NginxConfig)
-	mux.Handle("GET /htmx/docs", templ.Handler(htmx.Docs()))
+	mux.HandleFunc("GET /htmx/docs", settings.DocsFragment)
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("GET /api/apps", api.List)
 	mux.HandleFunc("PUT /api/apps", api.SaveForm)

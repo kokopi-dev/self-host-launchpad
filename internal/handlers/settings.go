@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"self-host-launchpad/internal/components/htmx_modals"
 	json_models "self-host-launchpad/internal/constants/json_models"
@@ -41,6 +42,24 @@ func (h *Settings) Fragment(w http.ResponseWriter, r *http.Request) {
 	templ.Handler(htmx.Settings(apps, draftID)).ServeHTTP(w, r)
 }
 
+func (h *Settings) DocsPage(w http.ResponseWriter, r *http.Request) {
+	magicDNSBaseURL, err := h.docsMagicDNSBaseURL()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	templ.Handler(pages.DocsPage(magicDNSBaseURL)).ServeHTTP(w, r)
+}
+
+func (h *Settings) DocsFragment(w http.ResponseWriter, r *http.Request) {
+	magicDNSBaseURL, err := h.docsMagicDNSBaseURL()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	templ.Handler(htmx.Docs(magicDNSBaseURL)).ServeHTTP(w, r)
+}
+
 func (h *Settings) NewForm(w http.ResponseWriter, r *http.Request) {
 	templ.Handler(htmx.AppForm(newAppID(), json_models.AppModel{})).ServeHTTP(w, r)
 }
@@ -70,6 +89,18 @@ func (h *Settings) NginxConfig(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	templ.Handler(htmx_modals.NginxConfig(id, app, config.Settings)).ServeHTTP(w, r)
+}
+
+func (h *Settings) docsMagicDNSBaseURL() (string, error) {
+	apps, err := h.apps.LoadJson()
+	if err != nil {
+		return "", err
+	}
+	magicDNSBaseURL := strings.TrimSpace(apps.Settings.MagicDNSBaseUrl)
+	if magicDNSBaseURL == "" {
+		return "<your_magic_dns_name.ts.net>", nil
+	}
+	return magicDNSBaseURL, nil
 }
 
 func (h *Settings) data() (json_models.LaunchConfigModel, string, error) {
