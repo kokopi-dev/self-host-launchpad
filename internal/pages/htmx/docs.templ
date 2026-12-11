@@ -29,9 +29,10 @@ templ Docs() {
 			</a>
 		</div>
 		<section class="docs-content" aria-label="Launchpad commands">
-            <h3>Setup</h3>
-            <p>Some <code>apps/</code> will contain example files. Copy <code>docker-compose.example</code> -> <code>docker-compose.yml</code> and <code>env.example</code> -> <code>.env</code> within folders that contain these.</p>
-			<pre class="code-block"><code class="language-bash">go run ./cmd/launchpad</code></pre>
+            <h3>App Setup</h3>
+            <p>This web app helps with aggregating all your self hosted app links through 1 web page, which means the <a href="/settings">Settings page</a>'s information needs to be accurate with what is contained in the <code>apps/</code> folder.</p>
+            <p>If using my personal self hosted apps as-is, some <code>apps/</code> will contain example files. Copy <code>docker-compose.example</code> -> <code>docker-compose.yml</code> and <code>env.example</code> -> <code>.env</code> within folders that contain these.</p>
+            <p>If you want to add a new self hosted app, created a new folder in <code>apps/&lt;new_app_name&gt;</code> with the docker compose file there, and go to the <a href="/settings">Settings page</a>, click on the + icon, and fill in the empty card accurately.</p>
 
             <h3>Tailscale Magic DNS</h3>
             <a href="https://tailscale.com/docs/features/magicdns" target="_blank">https://tailscale.com/docs/features/magicdns</a>
@@ -39,7 +40,7 @@ templ Docs() {
             <h3>Refreshing Magic DNS Certs</h3>
 			<pre class="code-block"><code class="language-bash">
 #!/usr/bin/env bash
-sudo tailscale cert --cert-file=/etc/nginx/tailscale/second-ring.fossa-peacock.ts.net.crt --key-file=/etc/nginx/tailscale/second-ring.fossa-peacock.ts.net.key second-ring.fossa-peacock.ts.net
+sudo tailscale cert --cert-file=/etc/nginx/tailscale/&lt;your_magic_dns_name.ts.net&gt;.crt --key-file=/etc/nginx/tailscale/&lt;your_magic_dns_name.ts.net&gt;.key &lt;your_magic_dns_name.ts.net&gt;
 sudo nginx -t && sudo systemctl reload nginx
             </code></pre>
 		</section>
