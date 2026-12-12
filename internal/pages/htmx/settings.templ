@@ -20,8 +20,28 @@ templ Settings(apps json_models.LaunchConfigModel, draftID string) {
 				<section class="app-config" aria-label="App configuration">
 					<div class="app-config-spacer"></div>
 					<form class="app-config-form" hx-put="/api/settings" hx-trigger="input changed delay:2s from:input" hx-swap="none">
-						<label for="magic-dns-base-url">Magic DNS base URL</label>
-						<input id="magic-dns-base-url" name="magic_dns_base_url" value={ apps.Settings.MagicDNSBaseUrl } placeholder="example.ts.net" autocomplete="off"/>
+						<fieldset class="protocol-toggle">
+							<legend>Protocol</legend>
+							<div class="protocol-toggle-options">
+								<label class="protocol-toggle-option protocol-toggle-tailscale">
+									<input type="radio" name="protocol" value="tailscale" checked?={ apps.Settings.Protocol != "tailcat" }/>
+									<span>Tailscale</span>
+								</label>
+								<label class="protocol-toggle-option protocol-toggle-tailcat">
+									<input type="radio" name="protocol" value="tailcat" checked?={ apps.Settings.Protocol == "tailcat" }/>
+									<span>Tailcat</span>
+								</label>
+							</div>
+						</fieldset>
+						<div class="magic-dns-config">
+							<label for="magic-dns-base-url">Magic DNS base URL</label>
+							<input id="magic-dns-base-url" name="magic_dns_base_url" value={ apps.Settings.MagicDNSBaseUrl } placeholder="example.ts.net" autocomplete="off"/>
+						</div>
+						<div class="app-config-actions" aria-label="Protocol actions">
+							<button class="button outline-button" type="button" hx-get="/htmx/settings/actions/add-device" hx-target="[data-modal-body]" hx-swap="innerHTML" data-modal-open-on-swap>Add Device</button>
+							<button class="button outline-button" type="button" hx-get="/htmx/settings/actions/status" hx-target="[data-modal-body]" hx-swap="innerHTML" data-modal-open-on-swap>Status</button>
+							<button class="button outline-button" type="button" hx-get="/htmx/settings/actions/initialize" hx-target="[data-modal-body]" hx-swap="innerHTML" data-modal-open-on-swap>Initialize</button>
+						</div>
 					</form>
 				</section>
                 <div class="settings-forms">

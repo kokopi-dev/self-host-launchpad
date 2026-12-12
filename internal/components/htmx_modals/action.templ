@@ -1,0 +1,12 @@
+package htmx_modals
+
+import "self-host-launchpad/internal/components"
+
+templ Action(title string) {
+	<header class="modal-header">
+		<h2 id="modal-title">{ title }</h2>
+		<button class="modal-close" type="button" data-modal-close aria-label="Close modal">
+			@components.Cross("modal-close-icon")
+		</button>
+	</header>
+}

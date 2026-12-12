@@ -245,6 +245,119 @@ input:not([type="hidden"]):focus-visible,
   text-transform: uppercase;
 }
 
+.protocol-toggle {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.protocol-toggle legend {
+  padding: 0;
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.protocol-toggle-options {
+  display: flex;
+  width: fit-content;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.protocol-toggle-option {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.protocol-toggle-option + .protocol-toggle-option {
+  border-left: 1px solid var(--border-strong);
+}
+
+.protocol-toggle-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.protocol-toggle-option span {
+  min-width: 7.5rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--surface-elevated);
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.protocol-toggle-tailscale input:checked + span {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.protocol-toggle-tailcat input:checked + span {
+  background: var(--tertiary);
+  color: var(--tertiary-foreground);
+}
+
+.protocol-toggle-option:hover span {
+  background: var(--surface-hover);
+  color: var(--foreground-emphasis);
+}
+
+.protocol-toggle-tailscale:hover input:checked + span {
+  background: var(--primary-hover);
+}
+
+.protocol-toggle-tailcat:hover input:checked + span {
+  background: var(--tertiary-hover);
+}
+
+.protocol-toggle-option input:focus-visible + span {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+
+.magic-dns-config {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.75rem;
+}
+
+.app-config-actions {
+  display: none;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.app-config-form:has(.protocol-toggle-tailcat input:checked) .magic-dns-config {
+  display: none;
+}
+
+.app-config-form:has(.protocol-toggle-tailcat input:checked) .app-config-actions {
+  display: flex;
+}
+
 .settings-add {
   display: inline-flex;
   width: 2.5rem;
@@ -453,6 +566,27 @@ input:not([type="hidden"])::placeholder {
 
   .app-config-form {
     grid-template-columns: 1fr;
+  }
+
+  .protocol-toggle-options {
+    width: 100%;
+  }
+
+  .protocol-toggle-option {
+    flex: 1;
+  }
+
+  .protocol-toggle-option span {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .app-config-actions {
+    justify-content: stretch;
+  }
+
+  .app-config-actions .button {
+    flex: 1;
   }
 
   .app-form-fields {

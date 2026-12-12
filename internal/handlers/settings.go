@@ -87,11 +87,38 @@ func (h *Settings) SaveMagicDNS(w http.ResponseWriter, r *http.Request) {
 		app_errors.WriteHTTPError(w, app_errors.BadRequest("invalid settings form"))
 		return
 	}
-	if err := h.apps.SaveSettings(json_models.SettingsModel{MagicDNSBaseUrl: r.PostForm.Get("magic_dns_base_url")}); err != nil {
+	protocol := r.PostForm.Get("protocol")
+	if protocol == "" {
+		protocol = "tailscale"
+	}
+	if protocol != "tailscale" && protocol != "tailcat" {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest("invalid protocol"))
+		return
+	}
+	if err := h.apps.SaveSettings(json_models.SettingsModel{
+		MagicDNSBaseUrl: r.PostForm.Get("magic_dns_base_url"),
+		Protocol:        protocol,
+	}); err != nil {
 		app_errors.WriteHTTPError(w, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Settings) ActionModal(w http.ResponseWriter, r *http.Request) {
+	var title string
+	switch r.PathValue("action") {
+	case "add-device":
+		title = "Add Device"
+	case "status":
+		title = "Status"
+	case "initialize":
+		title = "Initialize"
+	default:
+		app_errors.WriteHTTPError(w, app_errors.NotFound("settings action not found"))
+		return
+	}
+	templ.Handler(htmx_modals.Action(title)).ServeHTTP(w, r)
 }
 
 func (h *Settings) NginxConfig(w http.ResponseWriter, r *http.Request) {

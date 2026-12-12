@@ -7,6 +7,7 @@ type LaunchConfigModel struct {
 
 type SettingsModel struct {
 	MagicDNSBaseUrl string `json:"magic_dns_base_url"`
+	Protocol        string `json:"protocol"`
 }
 
 type AppModel struct {
