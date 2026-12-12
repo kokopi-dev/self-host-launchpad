@@ -14,7 +14,8 @@ Have an issue? Just fork this repo to modify and maintain your own version.
 
 ## Setup
 
-Assuming tailscale is already setup (https://tailscale.com/)[https://tailscale.com/]
+If wanting to use tailscale: [https://tailscale.com/](https://tailscale.com/)
+Tailcat requires an app to use to connect with, which is in the works.
 
 ### On the server
 ```sh
@@ -22,7 +23,7 @@ git clone https://github.com/kokopi-dev/self-host-launchpad.git
 
 cd self-host-launchpad
 
-# if using my set of `apps/`
+# if wanting to use my set of `apps/`
 cp data/settings.example.json data/settings.json
 
 docker compose up --build -d
