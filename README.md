@@ -55,6 +55,11 @@ server {
 }
 ```
 
+If no magic DNS enabled:
+
+- `server_name machine-name.random-name.ts.net;` -> `server_name 100.x.x.x`
+- remove `ssl_certificate` and `ssl_certificate_key` and `listen 443 ssl`
+
 ### On device
 - if no magic dns: go to SERVER_TAILSCALE_IP (100.x.x.x)
 - if magic dns: go to TAILSCALE_MAGIC_DNS (machine-name.random-name.ts.net)
