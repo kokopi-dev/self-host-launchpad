@@ -1,33 +1,14 @@
 package htmx
 
+import "self-host-launchpad/internal/components"
+
 templ Docs(magicDNSBaseURL string) {
 	<main id="page-content" class="page">
 		<section class="page-intro">
 			<h1>Docs</h1>
 			<p>Info on using the launchpad.</p>
 		</section>
-		<div class="flex gap-sm">
-			<a
-				class="button outline-button"
-				href="/"
-				hx-get="/htmx/home"
-				hx-target="#page-content"
-				hx-swap="outerHTML"
-				hx-push-url="/"
-			>
-				Home
-			</a>
-			<a
-				class="button outline-button"
-				href="/settings"
-				hx-get="/htmx/settings"
-				hx-target="#page-content"
-				hx-swap="outerHTML"
-				hx-push-url="/settings"
-			>
-				Settings
-			</a>
-		</div>
+		@components.PageNavigation("docs")
 		<section class="docs-content" aria-label="Launchpad commands">
             <h3>App Setup</h3>
             <p>This web app helps with aggregating all your self hosted app links through 1 web page, which means the <a href="/settings">Settings page</a>'s information needs to be accurate with what is contained in the <code>apps/</code> folder.</p>

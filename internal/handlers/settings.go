@@ -80,6 +80,14 @@ func (h *Settings) DocsFragment(w http.ResponseWriter, r *http.Request) {
 	templ.Handler(htmx.Docs(magicDNSBaseURL)).ServeHTTP(w, r)
 }
 
+func (h *Settings) BackupsPage(w http.ResponseWriter, r *http.Request) {
+	templ.Handler(pages.BackupsPage()).ServeHTTP(w, r)
+}
+
+func (h *Settings) BackupsFragment(w http.ResponseWriter, r *http.Request) {
+	templ.Handler(htmx.Backups()).ServeHTTP(w, r)
+}
+
 func (h *Settings) NewForm(w http.ResponseWriter, r *http.Request) {
 	templ.Handler(htmx.AppForm(newAppID(), json_models.AppModel{})).ServeHTTP(w, r)
 }

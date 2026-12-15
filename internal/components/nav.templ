@@ -1,0 +1,18 @@
+package components
+
+templ PageNavigation(current string) {
+	<nav class="flex gap-sm" aria-label="Page navigation">
+		if current != "home" {
+			<a class="button outline-button" href="/" hx-get="/htmx/home" hx-target="#page-content" hx-swap="outerHTML" hx-push-url="/">Home</a>
+		}
+		if current != "settings" {
+			<a class="button outline-button" href="/settings" hx-get="/htmx/settings" hx-target="#page-content" hx-swap="outerHTML" hx-push-url="/settings">Settings</a>
+		}
+		if current != "docs" {
+			<a class="button outline-button" href="/docs" hx-get="/htmx/docs" hx-target="#page-content" hx-swap="outerHTML" hx-push-url="/docs">Docs</a>
+		}
+		if current != "backups" {
+			<a class="button outline-button" href="/backups" hx-get="/htmx/backups" hx-target="#page-content" hx-swap="outerHTML" hx-push-url="/backups">Backups</a>
+		}
+	</nav>
+}

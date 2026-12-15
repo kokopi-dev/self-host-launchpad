@@ -12,10 +12,7 @@ templ Settings(apps json_models.LaunchConfigModel, draftID string, status servic
 			<h1>Settings</h1>
 			<p>Modify apps, check statuses, etc.</p>
 		</section>
-        <div class="flex gap-sm">
-            <a class="button outline-button" href="/" hx-get="/htmx/home" hx-target="#page-content" hx-swap="outerHTML" hx-push-url="/">Home</a>
-            <a class="button outline-button" href="/docs" hx-get="/htmx/docs" hx-target="#page-content" hx-swap="outerHTML" hx-push-url="/docs">Docs</a>
-        </div>
+		@components.PageNavigation("settings")
 		<section class="settings-workspace">
 			<div class="settings-content">
 				<section class="tailscale-status" aria-label="Tailscale status">
