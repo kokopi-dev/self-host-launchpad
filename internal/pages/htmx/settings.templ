@@ -3,9 +3,10 @@ package htmx
 import (
 	"self-host-launchpad/internal/components"
 	"self-host-launchpad/internal/constants/json_models"
+	"self-host-launchpad/internal/services"
 )
 
-templ Settings(apps json_models.LaunchConfigModel, draftID string) {
+templ Settings(apps json_models.LaunchConfigModel, draftID string, status services.TailscaleStatus) {
 	<main id="page-content" class="page">
 		<section class="page-intro">
 			<h1>Settings</h1>
@@ -17,6 +18,46 @@ templ Settings(apps json_models.LaunchConfigModel, draftID string) {
         </div>
 		<section class="settings-workspace">
 			<div class="settings-content">
+				<section class="tailscale-status" aria-label="Tailscale status">
+					<h2>Tailscale status</h2>
+					<dl>
+						<div>
+							<dt>Installed</dt>
+							if status.Installed {
+								<dd>Installed</dd>
+							} else {
+								<dd>Not installed</dd>
+							}
+						</div>
+						<div>
+							<dt>Running</dt>
+							if status.Running {
+								<dd>Running</dd>
+							} else {
+								<dd>Not running</dd>
+							}
+						</div>
+						<div>
+							<dt>Enabled for server</dt>
+							if status.Running && len(status.TailscaleIPs) > 0 {
+								<dd>Enabled</dd>
+							} else {
+								<dd>Not enabled</dd>
+							}
+						</div>
+						<div>
+							<dt>Magic DNS</dt>
+							if status.MagicDNSName != "" {
+								<dd>{ status.MagicDNSName }</dd>
+							} else {
+								<dd>Not configured</dd>
+							}
+						</div>
+					</dl>
+					if len(status.TailscaleIPs) > 0 {
+						<p>Tailscale IP: { status.TailscaleIPs[0] }</p>
+					}
+				</section>
 				<section class="app-config" aria-label="App configuration">
 					<div class="app-config-spacer"></div>
 					<form class="app-config-form" hx-put="/api/settings" hx-trigger="input changed delay:2s from:input" hx-swap="none">
@@ -45,20 +86,20 @@ templ Settings(apps json_models.LaunchConfigModel, draftID string) {
 					</form>
 				</section>
                 <div class="settings-forms">
-                    <nav class="settings-actions flex gap-sm" aria-label="Settings navigation">
-                        <button
-                            class="settings-add"
-                            type="button"
-                            aria-label="Add app"
-                            hx-get="/htmx/settings/apps/new"
-                            hx-target="#app-form-list"
-                            hx-swap="beforeend"
-                        >
-                            @components.Plus("settings-add-icon")
-                        </button>
-                    </nav>
                     <section id="app-forms" class="settings-app-forms" aria-label="Apps">
-                        <span id="apps-save-indicator" class="save-indicator" aria-live="polite"><span class="save-indicator-text">Saving...</span></span>
+                        <div class="apps-status-bar">
+                            <button
+                                class="settings-add apps-status-add"
+                                type="button"
+                                aria-label="Add app"
+                                hx-get="/htmx/settings/apps/new"
+                                hx-target="#app-form-list"
+                                hx-swap="beforeend"
+                            >
+                                @components.Plus("settings-add-icon")
+                            </button>
+                            <span id="apps-save-indicator" class="save-indicator" aria-live="polite"><span class="save-indicator-text">Saving...</span></span>
+                        </div>
                         <div id="app-form-list" class="settings-forms-list">
                             for _, entry := range sortedAppFormEntries(apps.Apps) {
                                 @AppForm(entry.ID, entry.App)

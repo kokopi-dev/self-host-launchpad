@@ -203,18 +203,52 @@ input:not([type="hidden"]):focus-visible,
   overflow: hidden;
 }
 
-.settings-actions {
-  min-height: 0;
-  flex-direction: column;
-  align-items: center;
-}
-
 .settings-content {
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 0.75rem;
+}
+
+.tailscale-status {
+  display: grid;
+  margin-left: 6.5rem;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.tailscale-status h2,
+.tailscale-status p {
+  margin: 0;
+}
+
+.tailscale-status h2,
+.tailscale-status dt {
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tailscale-status dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.tailscale-status dl div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.tailscale-status dd {
+  margin: 0;
 }
 
 .app-config {
@@ -248,7 +282,7 @@ input:not([type="hidden"]):focus-visible,
 .protocol-toggle {
   display: grid;
   grid-column: 1 / -1;
-  gap: 0.5rem;
+  gap: 0.75rem;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -382,6 +416,11 @@ input:not([type="hidden"]):focus-visible,
   height: 1rem;
 }
 
+.apps-status-add {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 .settings-forms {
   display: grid;
   min-width: 0;
@@ -391,6 +430,7 @@ input:not([type="hidden"]):focus-visible,
 }
 
 .settings-app-forms {
+  grid-column: 2;
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -519,17 +559,19 @@ input:not([type="hidden"])::placeholder {
   color: var(--error);
 }
 
-.save-indicator {
+.apps-status-bar {
   position: sticky;
   z-index: 1;
   top: 0;
   display: flex;
-  height: 1.75rem;
   align-items: center;
-  justify-content: flex-end;
-  padding: 0 0.5rem;
+  justify-content: space-between;
+  padding: 0.5rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface-elevated);
+}
+
+.save-indicator {
   color: var(--foreground-muted);
   font-size: 0.6875rem;
 }
@@ -565,6 +607,10 @@ input:not([type="hidden"])::placeholder {
   }
 
   .app-config-form {
+    grid-template-columns: 1fr;
+  }
+
+  .tailscale-status dl {
     grid-template-columns: 1fr;
   }
 

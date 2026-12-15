@@ -3,8 +3,9 @@ package pages
 import (
 	"self-host-launchpad/internal/constants/json_models"
 	"self-host-launchpad/internal/pages/htmx"
+	"self-host-launchpad/internal/services"
 )
 
-templ SettingsPage(apps json_models.LaunchConfigModel, draftID string) {
-	@Layout(htmx.Settings(apps, draftID))
+templ SettingsPage(apps json_models.LaunchConfigModel, draftID string, status services.TailscaleStatus) {
+	@Layout(htmx.Settings(apps, draftID, status))
 }

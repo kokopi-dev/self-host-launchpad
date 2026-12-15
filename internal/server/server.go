@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -37,7 +38,22 @@ func Run() error {
 func loadAppsService() (*services.AppsService, error) {
 	store := helpers.NewJSONFile[json_models.AppModel](filepath.Join("data", "settings.json"))
 	apps := services.NewAppsService(store)
-	if _, err := apps.LoadJson(); err != nil {
+	config, err := apps.LoadJson()
+	if err != nil {
+		return nil, err
+	}
+	if config.Settings.Protocol == "tailcat" {
+		return apps, nil
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	status := services.GetStatus(ctx)
+	if status.MagicDNSName == "" || status.MagicDNSName == config.Settings.MagicDNSBaseUrl {
+		return apps, nil
+	}
+	config.Settings.MagicDNSBaseUrl = status.MagicDNSName
+	if err := apps.SaveSettings(config.Settings); err != nil {
 		return nil, err
 	}
 	return apps, nil

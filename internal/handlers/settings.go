@@ -1,10 +1,12 @@
 package handlers
 
 import (
+	"context"
 	"crypto/rand"
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"self-host-launchpad/internal/components/htmx_modals"
 	json_models "self-host-launchpad/internal/constants/json_models"
@@ -25,21 +27,21 @@ func NewSettings(apps *services.AppsService) *Settings {
 }
 
 func (h *Settings) Page(w http.ResponseWriter, r *http.Request) {
-	apps, draftID, err := h.data()
+	apps, draftID, status, err := h.data(r.Context())
 	if err != nil {
 		app_errors.WriteHTTPError(w, err)
 		return
 	}
-	templ.Handler(pages.SettingsPage(apps, draftID)).ServeHTTP(w, r)
+	templ.Handler(pages.SettingsPage(apps, draftID, status)).ServeHTTP(w, r)
 }
 
 func (h *Settings) Fragment(w http.ResponseWriter, r *http.Request) {
-	apps, draftID, err := h.data()
+	apps, draftID, status, err := h.data(r.Context())
 	if err != nil {
 		app_errors.WriteHTTPError(w, err)
 		return
 	}
-	templ.Handler(htmx.Settings(apps, draftID)).ServeHTTP(w, r)
+	templ.Handler(htmx.Settings(apps, draftID, status)).ServeHTTP(w, r)
 }
 
 func (h *Settings) HomePage(w http.ResponseWriter, r *http.Request) {
@@ -148,15 +150,18 @@ func (h *Settings) docsMagicDNSBaseURL() (string, error) {
 	return magicDNSBaseURL, nil
 }
 
-func (h *Settings) data() (json_models.LaunchConfigModel, string, error) {
+func (h *Settings) data(ctx context.Context) (json_models.LaunchConfigModel, string, services.TailscaleStatus, error) {
 	apps, err := h.apps.LoadJson()
 	if err != nil {
-		return json_models.LaunchConfigModel{}, "", err
+		return json_models.LaunchConfigModel{}, "", services.TailscaleStatus{}, err
 	}
+	statusCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	status := services.GetStatus(statusCtx)
 	if len(apps.Apps) != 0 {
-		return apps, "", nil
+		return apps, "", status, nil
 	}
-	return apps, newAppID(), nil
+	return apps, newAppID(), status, nil
 }
 
 func newAppID() string {

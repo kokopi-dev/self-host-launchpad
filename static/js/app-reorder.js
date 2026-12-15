@@ -194,4 +194,20 @@
       list.insertBefore(form, currentForms[nextIndex].nextElementSibling)
     }
   })
+
+  document.addEventListener('htmx:after:swap', (event) => {
+    const source = event.target
+    const target = event.detail?.ctx?.target
+    if (
+      !(source instanceof Element) ||
+      source.getAttribute('hx-get') !== '/htmx/settings/apps/new' ||
+      target?.id !== 'app-form-list'
+    ) return
+
+    const container = document.querySelector('#app-forms')
+    if (!(container instanceof HTMLElement)) return
+    requestAnimationFrame(() => {
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+    })
+  })
 })()
