@@ -138,7 +138,8 @@ func (h *Settings) CreateBackupSSHKey(w http.ResponseWriter, r *http.Request) {
 		app_errors.WriteHTTPError(w, app_errors.BadRequest(result.Error))
 		return
 	}
-	h.renderBackupsFragment(w, r)
+	w.Header().Set("HX-Trigger", `{"toast":{"message":"SSH key created","kind":"success"}}`)
+	templ.Handler(htmx.BackupSSHKeyStatus(result, true)).ServeHTTP(w, r)
 }
 
 func (h *Settings) renderBackups(w http.ResponseWriter, r *http.Request) {

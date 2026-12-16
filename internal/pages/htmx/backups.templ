@@ -20,16 +20,28 @@ templ Backups(destinations services.BackupDestinationsDTO, key services.SSHKeyRe
 			<form class="backup-panel backup-internal" hx-post="/api/backups/destinations" hx-target="#page-content" hx-swap="outerHTML"><input type="hidden" name="destination_type" value="internal"/><label for="internal-destination-path">Destination path</label><input id="internal-destination-path" name="destination_path" value={ internalPath(destinations) }/><div class="backup-actions"><button class="button outline-button" type="submit">Save internal</button></div></form>
 			<form class="backup-panel backup-external" hx-post="/api/backups/destinations" hx-target="#page-content" hx-swap="outerHTML"><input type="hidden" name="destination_type" value="external"/><label>Destination path<input name="destination_path" value={ externalPath(destinations) }/></label><label>Tailscale IP<input name="tailscale_ip" value={ externalIP(destinations) }/></label><label>User<input name="user" value={ externalUser(destinations) }/></label><label>Port<input name="port" type="number" min="1" max="65535" value={ externalPort(destinations) }/></label>
 				<div class="backup-actions">
-					if key.Success {
-						<p class="backup-key-status">SSH key: { key.PrivateKeyPath }</p>
-					} else {
-						<button class="button outline-button" type="button" hx-post="/api/backups/ssh-key" hx-target="#page-content" hx-swap="outerHTML">Create SSH key</button>
-					}
+					@BackupSSHKeyStatus(key, false)
 					<button class="button outline-button" type="submit">Save external</button>
 				</div></form>
 			<section class="backup-panel backup-cloud"><p>WIP</p></section>
 		</section>
 	</main>
+}
+
+templ BackupSSHKeyStatus(key services.SSHKeyResult, oob bool) {
+	if oob {
+		<div id="backup-ssh-key-status" hx-swap-oob="outerHTML">@BackupSSHKeyStatusContent(key)</div>
+	} else {
+		<div id="backup-ssh-key-status">@BackupSSHKeyStatusContent(key)</div>
+	}
+}
+
+templ BackupSSHKeyStatusContent(key services.SSHKeyResult) {
+	if key.Success {
+		<p class="backup-key-status">SSH key: { key.PrivateKeyPath }</p>
+	} else {
+		<button class="button outline-button" type="button" hx-post="/api/backups/ssh-key">Create SSH key</button>
+	}
 }
 
 func internalPath(destinations services.BackupDestinationsDTO) string { if destinations.Internal != nil { return destinations.Internal.DestinationPath }; return "" }

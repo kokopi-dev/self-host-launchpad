@@ -21,6 +21,10 @@
   transition: opacity 180ms ease, transform 180ms ease;
 }
 
+.toast[data-kind="success"] {
+  border-color: var(--success);
+}
+
 .toast[data-state="open"] {
   opacity: 1;
   transform: translateY(0);

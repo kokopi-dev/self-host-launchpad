@@ -9,12 +9,14 @@
     return document.querySelector('[data-toast-viewport]')
   }
 
-  function show(message) {
+  function show(toastData) {
+    const { message, kind } = toastData
     const container = viewport()
     if (!container) return
 
     const toast = document.createElement('div')
     toast.className = 'toast'
+    toast.dataset.kind = kind
     toast.dataset.state = 'opening'
     toast.setAttribute('role', 'alert')
     toast.textContent = message
@@ -40,9 +42,17 @@
     }
   }
 
-  function error(message) {
-    queue.push(message || 'Request failed')
+  function enqueue(message, kind = 'error') {
+    queue.push({ message: message || 'Request failed', kind })
     drain()
+  }
+
+  function error(message) {
+    enqueue(message, 'error')
+  }
+
+  function success(message) {
+    enqueue(message, 'success')
   }
 
   document.addEventListener('htmx:response:error', (event) => {
@@ -55,5 +65,13 @@
     }
   })
 
-  window.toast = { error }
+  document.addEventListener('toast', (event) => {
+    if (event.detail?.kind === 'success') {
+      success(event.detail.message)
+    } else {
+      error(event.detail?.message)
+    }
+  })
+
+  window.toast = { error, success }
 })()
