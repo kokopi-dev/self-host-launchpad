@@ -15,6 +15,7 @@ templ Layout(content templ.Component) {
 			<link rel="stylesheet" href={ assets.Versioned("/static/css/main.css") }/>
 			<script src="/static/js/htmx-4.0.0.min.js"></script>
 			<script src="/static/js/modal.js" defer></script>
+			<script src="/static/js/toast.js" defer></script>
 			<script src="/static/js/clipboard.js" defer></script>
 			<script src="/static/js/app-reorder.js" defer></script>
 			<script type="module" src="/static/js/docs-highlight.js"></script>
@@ -22,6 +23,7 @@ templ Layout(content templ.Component) {
 		<body>
 			@content
 			@components.Modal()
+			@components.Toast()
 		</body>
 	</html>
 }
