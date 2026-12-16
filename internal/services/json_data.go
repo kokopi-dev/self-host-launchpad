@@ -214,7 +214,12 @@ func (s *AppsService) write(id string, rawApp []byte, replace bool) (json_models
 func (s *AppsService) loadJSON() (json_models.LaunchConfigModel, error) {
 	raw, err := s.store.ReadJSONFile()
 	if errors.Is(err, os.ErrNotExist) {
-		config := json_models.LaunchConfigModel{Apps: make(map[string]json_models.AppModel)}
+		config := json_models.LaunchConfigModel{
+			Apps: make(map[string]json_models.AppModel),
+			Backups: json_models.BackupModel{
+				Destinations: make(map[string]json_models.BackupDestination),
+			},
+		}
 		if err := s.save(config); err != nil {
 			return json_models.LaunchConfigModel{}, err
 		}
@@ -230,6 +235,9 @@ func (s *AppsService) loadJSON() (json_models.LaunchConfigModel, error) {
 	}
 	if config.Apps == nil {
 		config.Apps = make(map[string]json_models.AppModel)
+	}
+	if config.Backups.Destinations == nil {
+		config.Backups.Destinations = make(map[string]json_models.BackupDestination)
 	}
 	return config, nil
 }

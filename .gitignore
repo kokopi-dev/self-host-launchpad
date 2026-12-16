@@ -1,5 +1,6 @@
 dist/
 data/settings.json
+data/ssh/
 .pi
 .agentgen.lock
 AGENTS.md

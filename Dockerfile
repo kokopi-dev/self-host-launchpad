@@ -14,7 +14,9 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     templ generate \
     && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/launchpad ./cmd/launchpad
 
-FROM scratch
+FROM alpine:3.22
+
+RUN apk add --no-cache openssh-client openssh-keygen
 
 WORKDIR /app
 COPY --from=build /out/launchpad /app/launchpad

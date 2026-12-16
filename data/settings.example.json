@@ -29,5 +29,8 @@
   },
   "settings": {
     "magic_dns_base_url": "astra-rei.flying-cat.ts.net"
+  },
+  "backups": {
+    "destinations": {}
   }
 }
