@@ -7,22 +7,24 @@ type LaunchConfigModel struct {
 }
 
 type BackupModel struct {
-	Destinations map[string]BackupDestination `json:"destinations"`
+	Destinations BackupDestinations `json:"destinations"`
 }
 
-type BackupDestinationType string
+type BackupDestinations struct {
+	Internal *InternalBackupDestination `json:"internal,omitempty"`
+	External *ExternalBackupDestination `json:"external,omitempty"`
+}
 
-const (
-	BackupDestinationInternal       BackupDestinationType = "internal"
-	BackupDestinationExternalServer BackupDestinationType = "externalServer"
-)
+type InternalBackupDestination struct {
+	DestinationPath string `json:"destination_path"`
+}
 
-type BackupDestination struct {
-	Type                BackupDestinationType `json:"type"`
-	DestinationFilepath string                `json:"destination_filepath"`
-	IP                  string                `json:"ip,omitempty"`
-	User                string                `json:"user,omitempty"`
-	SSHKeyFilepath      string                `json:"ssh_key_filepath,omitempty"`
+type ExternalBackupDestination struct {
+	DestinationPath string `json:"destination_path"`
+	TailscaleIP     string `json:"tailscale_ip"`
+	User            string `json:"user"`
+	SSHKeyPath      string `json:"ssh_key_path"`
+	Port            uint16 `json:"port"`
 }
 
 type SettingsModel struct {

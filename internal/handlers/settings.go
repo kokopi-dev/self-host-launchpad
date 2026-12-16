@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -19,11 +20,13 @@ import (
 )
 
 type Settings struct {
-	apps *services.AppsService
+	apps    *services.AppsService
+	backups *services.BackupService
+	sshKeys *services.SSHKeyService
 }
 
-func NewSettings(apps *services.AppsService) *Settings {
-	return &Settings{apps: apps}
+func NewSettings(apps *services.AppsService, backups *services.BackupService, sshKeys *services.SSHKeyService) *Settings {
+	return &Settings{apps: apps, backups: backups, sshKeys: sshKeys}
 }
 
 func (h *Settings) Page(w http.ResponseWriter, r *http.Request) {
@@ -81,11 +84,87 @@ func (h *Settings) DocsFragment(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Settings) BackupsPage(w http.ResponseWriter, r *http.Request) {
-	templ.Handler(pages.BackupsPage()).ServeHTTP(w, r)
+	h.renderBackups(w, r)
 }
 
 func (h *Settings) BackupsFragment(w http.ResponseWriter, r *http.Request) {
-	templ.Handler(htmx.Backups()).ServeHTTP(w, r)
+	h.renderBackupsFragment(w, r)
+}
+
+func (h *Settings) SaveBackupDestination(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest("invalid backup destination form"))
+		return
+	}
+	destinations, err := h.backups.DestinationsSetup.Read()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	switch r.PostForm.Get("destination_type") {
+	case "internal":
+		destination := json_models.InternalBackupDestination{DestinationPath: r.PostForm.Get("destination_path")}
+		if destinations.Internal == nil {
+			err = h.backups.DestinationsSetup.CreateInternal(destination)
+		} else {
+			err = h.backups.DestinationsSetup.UpdateInternal(destination)
+		}
+	case "external":
+		var port uint64
+		port, err = strconv.ParseUint(r.PostForm.Get("port"), 10, 16)
+		if err == nil {
+			destination := json_models.ExternalBackupDestination{DestinationPath: r.PostForm.Get("destination_path"), TailscaleIP: r.PostForm.Get("tailscale_ip"), User: r.PostForm.Get("user"), SSHKeyPath: "data/ssh/backup", Port: uint16(port)}
+			if destinations.External == nil {
+				err = h.backups.DestinationsSetup.CreateExternal(destination)
+			} else {
+				err = h.backups.DestinationsSetup.UpdateExternal(destination)
+			}
+		}
+	default:
+		err = app_errors.BadRequest("invalid backup destination type")
+	}
+	if err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest(err.Error()))
+		return
+	}
+	h.renderBackupsFragment(w, r)
+}
+
+func (h *Settings) CreateBackupSSHKey(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+	result := h.sshKeys.Create(ctx, services.SSHKeyRequest{ID: "backup"})
+	if !result.Success {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest(result.Error))
+		return
+	}
+	h.renderBackupsFragment(w, r)
+}
+
+func (h *Settings) renderBackups(w http.ResponseWriter, r *http.Request) {
+	destinations, key, err := h.backupData()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	templ.Handler(pages.BackupsPage(destinations, key)).ServeHTTP(w, r)
+}
+
+func (h *Settings) renderBackupsFragment(w http.ResponseWriter, r *http.Request) {
+	destinations, key, err := h.backupData()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	templ.Handler(htmx.Backups(destinations, key)).ServeHTTP(w, r)
+}
+
+func (h *Settings) backupData() (services.BackupDestinationsDTO, services.SSHKeyResult, error) {
+	destinations, err := h.backups.DestinationsSetup.Read()
+	if err != nil {
+		return services.BackupDestinationsDTO{}, services.SSHKeyResult{}, err
+	}
+	return destinations, h.sshKeys.Read("backup"), nil
 }
 
 func (h *Settings) NewForm(w http.ResponseWriter, r *http.Request) {

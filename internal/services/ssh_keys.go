@@ -35,6 +35,34 @@ func NewSSHKeyService(commands CommandService) *SSHKeyService {
 	return &SSHKeyService{commands: commands}
 }
 
+func (s *SSHKeyService) Read(id string) SSHKeyResult {
+	id = strings.TrimSpace(id)
+	if !sshKeyIDPattern.MatchString(id) {
+		return SSHKeyResult{Error: "SSH key id must contain only letters, numbers, underscores, or hyphens"}
+	}
+
+	privateKeyPath := filepath.Join(sshKeyDirectory, id)
+	publicKeyPath := privateKeyPath + ".pub"
+	result := SSHKeyResult{PrivateKeyPath: privateKeyPath, PublicKeyPath: publicKeyPath}
+	if _, err := os.Stat(privateKeyPath); os.IsNotExist(err) {
+		return result
+	} else if err != nil {
+		result.Error = fmt.Sprintf("check SSH key: %v", err)
+		return result
+	}
+	publicKey, err := os.ReadFile(publicKeyPath)
+	if os.IsNotExist(err) {
+		result.Error = "SSH public key not found"
+		return result
+	} else if err != nil {
+		result.Error = fmt.Sprintf("read SSH public key: %v", err)
+		return result
+	}
+	result.Success = true
+	result.PublicKey = strings.TrimSpace(string(publicKey))
+	return result
+}
+
 func (s *SSHKeyService) Create(ctx context.Context, request SSHKeyRequest) SSHKeyResult {
 	id := strings.TrimSpace(request.ID)
 	if !sshKeyIDPattern.MatchString(id) {

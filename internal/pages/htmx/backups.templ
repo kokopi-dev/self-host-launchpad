@@ -1,13 +1,39 @@
 package htmx
 
-import "self-host-launchpad/internal/components"
+import (
+	"fmt"
 
-templ Backups() {
+	"self-host-launchpad/internal/components"
+	"self-host-launchpad/internal/services"
+)
+
+templ Backups(destinations services.BackupDestinationsDTO, key services.SSHKeyResult) {
 	<main id="page-content" class="page">
-		<section class="page-intro">
-			<h1>Backups</h1>
-			<p>WIP</p>
-		</section>
+		<section class="page-intro"><h1>Backups</h1><p>Configure backup destination.</p></section>
 		@components.PageNavigation("backups")
+		<section class="backup-config" aria-label="Backup destination setup">
+			<fieldset class="backup-toggle"><legend>Destination type</legend><div class="protocol-toggle-options">
+				<label class="protocol-toggle-option protocol-toggle-tailscale"><input type="radio" name="backup-type" value="internal" checked?={ destinations.External == nil }/><span>Internal</span></label>
+				<label class="protocol-toggle-option protocol-toggle-tailcat"><input type="radio" name="backup-type" value="external" checked?={ destinations.External != nil }/><span>External</span></label>
+				<label class="protocol-toggle-option"><input type="radio" name="backup-type" value="cloud"/><span>Cloud</span></label>
+			</div></fieldset>
+			<form class="backup-panel backup-internal" hx-post="/api/backups/destinations" hx-target="#page-content" hx-swap="outerHTML"><input type="hidden" name="destination_type" value="internal"/><label for="internal-destination-path">Destination path</label><input id="internal-destination-path" name="destination_path" value={ internalPath(destinations) }/><div class="backup-actions"><button class="button outline-button" type="submit">Save internal</button></div></form>
+			<form class="backup-panel backup-external" hx-post="/api/backups/destinations" hx-target="#page-content" hx-swap="outerHTML"><input type="hidden" name="destination_type" value="external"/><label>Destination path<input name="destination_path" value={ externalPath(destinations) }/></label><label>Tailscale IP<input name="tailscale_ip" value={ externalIP(destinations) }/></label><label>User<input name="user" value={ externalUser(destinations) }/></label><label>Port<input name="port" type="number" min="1" max="65535" value={ externalPort(destinations) }/></label>
+				<div class="backup-actions">
+					if key.Success {
+						<p class="backup-key-status">SSH key: { key.PrivateKeyPath }</p>
+					} else {
+						<button class="button outline-button" type="button" hx-post="/api/backups/ssh-key" hx-target="#page-content" hx-swap="outerHTML">Create SSH key</button>
+					}
+					<button class="button outline-button" type="submit">Save external</button>
+				</div></form>
+			<section class="backup-panel backup-cloud"><p>WIP</p></section>
+		</section>
 	</main>
 }
+
+func internalPath(destinations services.BackupDestinationsDTO) string { if destinations.Internal != nil { return destinations.Internal.DestinationPath }; return "" }
+func externalPath(destinations services.BackupDestinationsDTO) string { if destinations.External != nil { return destinations.External.DestinationPath }; return "" }
+func externalIP(destinations services.BackupDestinationsDTO) string { if destinations.External != nil { return destinations.External.TailscaleIP }; return "" }
+func externalUser(destinations services.BackupDestinationsDTO) string { if destinations.External != nil { return destinations.External.User }; return "" }
+func externalPort(destinations services.BackupDestinationsDTO) string { if destinations.External != nil { return fmt.Sprint(destinations.External.Port) }; return "22" }

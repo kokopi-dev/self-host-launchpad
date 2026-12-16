@@ -61,7 +61,9 @@ func loadAppsService() (*services.AppsService, error) {
 
 func newHandlerWithApps(logger *slog.Logger, apps *services.AppsService) http.Handler {
 	api := handlers.NewApps(apps)
-	settings := handlers.NewSettings(apps)
+	backups := services.NewBackupService(apps)
+	sshKeys := services.NewSSHKeyService(services.CommandService{})
+	settings := handlers.NewSettings(apps, backups, sshKeys)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", settings.HomePage)
 	mux.HandleFunc("GET /settings", settings.Page)
@@ -79,6 +81,8 @@ func newHandlerWithApps(logger *slog.Logger, apps *services.AppsService) http.Ha
 	mux.HandleFunc("PUT /api/apps", api.SaveForm)
 	mux.HandleFunc("PUT /api/apps/order", api.Reorder)
 	mux.HandleFunc("PUT /api/settings", settings.SaveMagicDNS)
+	mux.HandleFunc("POST /api/backups/destinations", settings.SaveBackupDestination)
+	mux.HandleFunc("POST /api/backups/ssh-key", settings.CreateBackupSSHKey)
 	mux.HandleFunc("POST /api/apps", api.Create)
 	mux.HandleFunc("GET /api/apps/{id}", api.Get)
 	mux.HandleFunc("PUT /api/apps/{id}", api.Replace)

@@ -132,6 +132,20 @@ func (s *AppsService) SaveSettings(settings json_models.SettingsModel) error {
 	return s.save(config)
 }
 
+func (s *AppsService) UpdateBackupDestinations(update func(*json_models.BackupDestinations) error) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	config, err := s.loadJSON()
+	if err != nil {
+		return err
+	}
+	if err := update(&config.Backups.Destinations); err != nil {
+		return err
+	}
+	return s.save(config)
+}
+
 func (s *AppsService) Patch(id string, patch []byte) (json_models.AppModel, error) {
 	if err := validID(id); err != nil {
 		return json_models.AppModel{}, err
@@ -216,9 +230,6 @@ func (s *AppsService) loadJSON() (json_models.LaunchConfigModel, error) {
 	if errors.Is(err, os.ErrNotExist) {
 		config := json_models.LaunchConfigModel{
 			Apps: make(map[string]json_models.AppModel),
-			Backups: json_models.BackupModel{
-				Destinations: make(map[string]json_models.BackupDestination),
-			},
 		}
 		if err := s.save(config); err != nil {
 			return json_models.LaunchConfigModel{}, err
@@ -235,9 +246,6 @@ func (s *AppsService) loadJSON() (json_models.LaunchConfigModel, error) {
 	}
 	if config.Apps == nil {
 		config.Apps = make(map[string]json_models.AppModel)
-	}
-	if config.Backups.Destinations == nil {
-		config.Backups.Destinations = make(map[string]json_models.BackupDestination)
 	}
 	return config, nil
 }

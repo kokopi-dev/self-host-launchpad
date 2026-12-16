@@ -2,8 +2,9 @@ package pages
 
 import (
 	"self-host-launchpad/internal/pages/htmx"
+	"self-host-launchpad/internal/services"
 )
 
-templ BackupsPage() {
-	@Layout(htmx.Backups())
+templ BackupsPage(destinations services.BackupDestinationsDTO, key services.SSHKeyResult) {
+	@Layout(htmx.Backups(destinations, key))
 }
