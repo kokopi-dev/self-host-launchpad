@@ -3,12 +3,17 @@ package services
 import (
 	"fmt"
 	"net/netip"
+	"regexp"
+	"sort"
 	"strings"
 
 	"self-host-launchpad/internal/constants/json_models"
 )
 
-var tailscaleIPv6Prefix = netip.MustParsePrefix("fd7a:115c:a1e0::/48")
+var (
+	tailscaleIPv6Prefix = netip.MustParsePrefix("fd7a:115c:a1e0::/48")
+	backupIDPattern     = regexp.MustCompile(`^backup_[A-Za-z0-9][A-Za-z0-9_-]*$`)
+)
 
 type BackupService struct {
 	apps              *AppsService
@@ -20,11 +25,12 @@ type DestinationSetup struct {
 }
 
 type BackupDestinationsDTO struct {
-	Internal *InternalBackupDestinationDTO
+	Internal []InternalBackupDestinationDTO
 	External *ExternalBackupDestinationDTO
 }
 
 type InternalBackupDestinationDTO struct {
+	ID              string
 	DestinationPath string
 }
 
@@ -42,40 +48,20 @@ func NewBackupService(apps *AppsService) *BackupService {
 	return service
 }
 
-func (s *DestinationSetup) CreateInternal(destination json_models.InternalBackupDestination) error {
-	destination, err := normalizeInternalDestination(destination)
-	if err != nil {
-		return err
+func (s *DestinationSetup) SaveInternal(id string, destination json_models.InternalBackupDestination) error {
+	if !backupIDPattern.MatchString(id) {
+		return fmt.Errorf("internal backup destination id is invalid")
 	}
+	destination.DestinationPath = strings.TrimSpace(destination.DestinationPath)
 	return s.service.apps.UpdateBackupDestinations(func(destinations *json_models.BackupDestinations) error {
-		if destinations.Internal != nil {
-			return fmt.Errorf("internal backup destination already exists")
+		if destination.DestinationPath == "" {
+			delete(destinations.Internal, id)
+			return nil
 		}
-		destinations.Internal = &destination
-		return nil
-	})
-}
-
-func (s *DestinationSetup) UpdateInternal(destination json_models.InternalBackupDestination) error {
-	destination, err := normalizeInternalDestination(destination)
-	if err != nil {
-		return err
-	}
-	return s.service.apps.UpdateBackupDestinations(func(destinations *json_models.BackupDestinations) error {
 		if destinations.Internal == nil {
-			return fmt.Errorf("internal backup destination not found")
+			destinations.Internal = make(map[string]json_models.InternalBackupDestination)
 		}
-		destinations.Internal = &destination
-		return nil
-	})
-}
-
-func (s *DestinationSetup) DeleteInternal() error {
-	return s.service.apps.UpdateBackupDestinations(func(destinations *json_models.BackupDestinations) error {
-		if destinations.Internal == nil {
-			return fmt.Errorf("internal backup destination not found")
-		}
-		destinations.Internal = nil
+		destinations.Internal[id] = destination
 		return nil
 	})
 }
@@ -124,9 +110,10 @@ func (s *DestinationSetup) Read() (BackupDestinationsDTO, error) {
 		return BackupDestinationsDTO{}, err
 	}
 	result := BackupDestinationsDTO{}
-	if destination := config.Backups.Destinations.Internal; destination != nil {
-		result.Internal = &InternalBackupDestinationDTO{DestinationPath: destination.DestinationPath}
+	for id, destination := range config.Backups.Destinations.Internal {
+		result.Internal = append(result.Internal, InternalBackupDestinationDTO{ID: id, DestinationPath: destination.DestinationPath})
 	}
+	sort.Slice(result.Internal, func(i, j int) bool { return result.Internal[i].ID < result.Internal[j].ID })
 	if destination := config.Backups.Destinations.External; destination != nil {
 		result.External = &ExternalBackupDestinationDTO{
 			DestinationPath: destination.DestinationPath,
@@ -137,14 +124,6 @@ func (s *DestinationSetup) Read() (BackupDestinationsDTO, error) {
 		}
 	}
 	return result, nil
-}
-
-func normalizeInternalDestination(destination json_models.InternalBackupDestination) (json_models.InternalBackupDestination, error) {
-	destination.DestinationPath = strings.TrimSpace(destination.DestinationPath)
-	if destination.DestinationPath == "" {
-		return json_models.InternalBackupDestination{}, fmt.Errorf("internal backup destination path is required")
-	}
-	return destination, nil
 }
 
 func normalizeExternalDestination(destination json_models.ExternalBackupDestination) (json_models.ExternalBackupDestination, error) {

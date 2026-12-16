@@ -102,13 +102,6 @@ func (h *Settings) SaveBackupDestination(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	switch r.PostForm.Get("destination_type") {
-	case "internal":
-		destination := json_models.InternalBackupDestination{DestinationPath: r.PostForm.Get("destination_path")}
-		if destinations.Internal == nil {
-			err = h.backups.DestinationsSetup.CreateInternal(destination)
-		} else {
-			err = h.backups.DestinationsSetup.UpdateInternal(destination)
-		}
 	case "external":
 		var port uint64
 		port, err = strconv.ParseUint(r.PostForm.Get("port"), 10, 16)
@@ -128,6 +121,21 @@ func (h *Settings) SaveBackupDestination(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	h.renderBackupsFragment(w, r)
+}
+
+func (h *Settings) NewInternalBackupDestination(w http.ResponseWriter, r *http.Request) {
+	templ.Handler(htmx.InternalBackupDestinationForm(newBackupID(), services.InternalBackupDestinationDTO{})).ServeHTTP(w, r)
+}
+
+func (h *Settings) SaveInternalBackupDestination(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest("invalid internal backup destination form"))
+		return
+	}
+	destination := json_models.InternalBackupDestination{DestinationPath: r.PostForm.Get("destination_path")}
+	if err := h.backups.DestinationsSetup.SaveInternal(r.PostForm.Get("id"), destination); err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest(err.Error()))
+	}
 }
 
 func (h *Settings) CreateBackupSSHKey(w http.ResponseWriter, r *http.Request) {
@@ -164,6 +172,9 @@ func (h *Settings) backupData() (services.BackupDestinationsDTO, services.SSHKey
 	destinations, err := h.backups.DestinationsSetup.Read()
 	if err != nil {
 		return services.BackupDestinationsDTO{}, services.SSHKeyResult{}, err
+	}
+	if len(destinations.Internal) == 0 {
+		destinations.Internal = []services.InternalBackupDestinationDTO{{ID: newBackupID()}}
 	}
 	return destinations, h.sshKeys.Read("backup"), nil
 }
@@ -252,10 +263,14 @@ func (h *Settings) data(ctx context.Context) (json_models.LaunchConfigModel, str
 	return apps, newAppID(), status, nil
 }
 
-func newAppID() string {
+func newAppID() string { return newID("app") }
+
+func newBackupID() string { return newID("backup") }
+
+func newID(prefix string) string {
 	var value [8]byte
 	if _, err := rand.Read(value[:]); err != nil {
-		return "app"
+		return prefix
 	}
-	return fmt.Sprintf("app_%x", value)
+	return fmt.Sprintf("%s_%x", prefix, value)
 }

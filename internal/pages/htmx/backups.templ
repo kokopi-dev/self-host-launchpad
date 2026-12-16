@@ -17,7 +17,17 @@ templ Backups(destinations services.BackupDestinationsDTO, key services.SSHKeyRe
 				<label class="protocol-toggle-option protocol-toggle-tailcat"><input type="radio" name="backup-type" value="external" checked?={ destinations.External != nil }/><span>External</span></label>
 				<label class="protocol-toggle-option"><input type="radio" name="backup-type" value="cloud"/><span>Cloud</span></label>
 			</div></fieldset>
-			<form class="backup-panel backup-internal" hx-post="/api/backups/destinations" hx-target="#page-content" hx-swap="outerHTML"><input type="hidden" name="destination_type" value="internal"/><label for="internal-destination-path">Destination path</label><input id="internal-destination-path" name="destination_path" value={ internalPath(destinations) }/><div class="backup-actions"><button class="button outline-button" type="submit">Save internal</button></div></form>
+			<section class="backup-panel backup-internal" aria-label="Internal backup paths">
+				<div class="backup-internal-header">
+					<label>Destination paths</label>
+					<button class="settings-add" type="button" aria-label="Add internal backup path" hx-get="/htmx/backups/internal/new" hx-target="#internal-backup-destination-list" hx-swap="beforeend">@components.Plus("settings-add-icon")</button>
+				</div>
+				<div id="internal-backup-destination-list" class="backup-internal-list">
+					for _, destination := range destinations.Internal {
+						@InternalBackupDestinationForm(destination.ID, destination)
+					}
+				</div>
+			</section>
 			<form class="backup-panel backup-external" hx-post="/api/backups/destinations" hx-target="#page-content" hx-swap="outerHTML"><input type="hidden" name="destination_type" value="external"/><label>Destination path<input name="destination_path" value={ externalPath(destinations) }/></label><label>Tailscale IP<input name="tailscale_ip" value={ externalIP(destinations) }/></label><label>User<input name="user" value={ externalUser(destinations) }/></label><label>Port<input name="port" type="number" min="1" max="65535" value={ externalPort(destinations) }/></label>
 				<div class="backup-actions">
 					@BackupSSHKeyStatus(key, false)
@@ -26,6 +36,13 @@ templ Backups(destinations services.BackupDestinationsDTO, key services.SSHKeyRe
 			<section class="backup-panel backup-cloud"><p>WIP</p></section>
 		</section>
 	</main>
+}
+
+templ InternalBackupDestinationForm(id string, destination services.InternalBackupDestinationDTO) {
+	<form class="backup-internal-destination" hx-put="/api/backups/destinations/internal" hx-trigger="input changed delay:2s from:input" hx-swap="none">
+		<input type="hidden" name="id" value={ id }/>
+		<label>Destination path<input name="destination_path" value={ destination.DestinationPath } autocomplete="off"/></label>
+	</form>
 }
 
 templ BackupSSHKeyStatus(key services.SSHKeyResult, oob bool) {
@@ -48,7 +65,6 @@ templ BackupSSHKeyStatusContent(key services.SSHKeyResult) {
 	}
 }
 
-func internalPath(destinations services.BackupDestinationsDTO) string { if destinations.Internal != nil { return destinations.Internal.DestinationPath }; return "" }
 func externalPath(destinations services.BackupDestinationsDTO) string { if destinations.External != nil { return destinations.External.DestinationPath }; return "" }
 func externalIP(destinations services.BackupDestinationsDTO) string { if destinations.External != nil { return destinations.External.TailscaleIP }; return "" }
 func externalUser(destinations services.BackupDestinationsDTO) string { if destinations.External != nil { return destinations.External.User }; return "" }

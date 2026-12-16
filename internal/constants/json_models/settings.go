@@ -11,8 +11,8 @@ type BackupModel struct {
 }
 
 type BackupDestinations struct {
-	Internal *InternalBackupDestination `json:"internal,omitempty"`
-	External *ExternalBackupDestination `json:"external,omitempty"`
+	Internal map[string]InternalBackupDestination `json:"internal,omitempty"`
+	External *ExternalBackupDestination           `json:"external,omitempty"`
 }
 
 type InternalBackupDestination struct {
