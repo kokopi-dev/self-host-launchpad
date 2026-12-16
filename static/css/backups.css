@@ -75,9 +75,26 @@
 }
 
 .backup-key-status {
-  margin: 0;
+  display: grid;
+  gap: 0.5rem;
   color: var(--foreground-muted);
   font-size: 0.75rem;
+}
+
+.backup-key-status p {
+  margin: 0;
+}
+
+.backup-key-status details {
+  max-width: 100%;
+}
+
+.backup-key-status code {
+  display: block;
+  max-width: 100%;
+  margin-top: 0.5rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 @media (max-width: 36rem) {

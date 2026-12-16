@@ -38,7 +38,11 @@ templ BackupSSHKeyStatus(key services.SSHKeyResult, oob bool) {
 
 templ BackupSSHKeyStatusContent(key services.SSHKeyResult) {
 	if key.Success {
-		<p class="backup-key-status">SSH key: { key.PrivateKeyPath }</p>
+		<div class="backup-key-status">
+			<p>SSH key ready</p>
+			<button class="button outline-button" type="button" data-copy-value={ key.PublicKey }>Copy public key</button>
+			<details><summary>Show public key</summary><code>{ key.PublicKey }</code></details>
+		</div>
 	} else {
 		<button class="button outline-button" type="button" hx-post="/api/backups/ssh-key">Create SSH key</button>
 	}
