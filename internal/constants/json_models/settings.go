@@ -7,12 +7,8 @@ type LaunchConfigModel struct {
 }
 
 type BackupModel struct {
-	Destinations BackupDestinations `json:"destinations"`
-}
-
-type BackupDestinations struct {
 	Internal map[string]InternalBackupDestination `json:"internal,omitempty"`
-	External *ExternalBackupDestination           `json:"external,omitempty"`
+	External map[string]ExternalBackupDestination `json:"external,omitempty"`
 }
 
 type InternalBackupDestination struct {

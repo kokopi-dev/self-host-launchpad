@@ -40,6 +40,7 @@ type InternalBackupDestinationDTO struct {
 }
 
 type ExternalBackupDestinationDTO struct {
+	ID              string
 	DestinationPath string
 	TailscaleIP     string
 	User            string
@@ -70,18 +71,18 @@ func (s *DestinationSetup) SaveInternal(id string, destination json_models.Inter
 			return fmt.Errorf("%w: must be a directory", ErrInvalidInternalBackupDestinationPath)
 		}
 	}
-	return s.service.apps.UpdateBackupDestinations(func(destinations *json_models.BackupDestinations) error {
+	return s.service.apps.UpdateBackups(func(backups *json_models.BackupModel) error {
 		if destination.DestinationPath == "" {
-			delete(destinations.Internal, id)
+			delete(backups.Internal, id)
 			return nil
 		}
-		if _, exists := destinations.Internal[id]; !exists && len(destinations.Internal) >= MaxInternalBackupDestinations {
+		if _, exists := backups.Internal[id]; !exists && len(backups.Internal) >= MaxInternalBackupDestinations {
 			return fmt.Errorf("maximum of %d internal backup destinations", MaxInternalBackupDestinations)
 		}
-		if destinations.Internal == nil {
-			destinations.Internal = make(map[string]json_models.InternalBackupDestination)
+		if backups.Internal == nil {
+			backups.Internal = make(map[string]json_models.InternalBackupDestination)
 		}
-		destinations.Internal[id] = destination
+		backups.Internal[id] = destination
 		return nil
 	})
 }
@@ -90,46 +91,28 @@ func (s *DestinationSetup) DeleteInternal(id string) error {
 	if !backupIDPattern.MatchString(id) {
 		return fmt.Errorf("internal backup destination id is invalid")
 	}
-	return s.service.apps.UpdateBackupDestinations(func(destinations *json_models.BackupDestinations) error {
-		delete(destinations.Internal, id)
+	return s.service.apps.UpdateBackups(func(backups *json_models.BackupModel) error {
+		delete(backups.Internal, id)
 		return nil
 	})
 }
 
-func (s *DestinationSetup) CreateExternal(destination json_models.ExternalBackupDestination) error {
+func (s *DestinationSetup) SaveExternal(id string, destination json_models.ExternalBackupDestination) error {
+	if !backupIDPattern.MatchString(id) {
+		return fmt.Errorf("external backup destination id is invalid")
+	}
 	destination, err := normalizeExternalDestination(destination)
 	if err != nil {
 		return err
 	}
-	return s.service.apps.UpdateBackupDestinations(func(destinations *json_models.BackupDestinations) error {
-		if destinations.External != nil {
+	return s.service.apps.UpdateBackups(func(backups *json_models.BackupModel) error {
+		if _, exists := backups.External[id]; !exists && len(backups.External) != 0 {
 			return fmt.Errorf("external backup destination already exists")
 		}
-		destinations.External = &destination
-		return nil
-	})
-}
-
-func (s *DestinationSetup) UpdateExternal(destination json_models.ExternalBackupDestination) error {
-	destination, err := normalizeExternalDestination(destination)
-	if err != nil {
-		return err
-	}
-	return s.service.apps.UpdateBackupDestinations(func(destinations *json_models.BackupDestinations) error {
-		if destinations.External == nil {
-			return fmt.Errorf("external backup destination not found")
+		if backups.External == nil {
+			backups.External = make(map[string]json_models.ExternalBackupDestination)
 		}
-		destinations.External = &destination
-		return nil
-	})
-}
-
-func (s *DestinationSetup) DeleteExternal() error {
-	return s.service.apps.UpdateBackupDestinations(func(destinations *json_models.BackupDestinations) error {
-		if destinations.External == nil {
-			return fmt.Errorf("external backup destination not found")
-		}
-		destinations.External = nil
+		backups.External[id] = destination
 		return nil
 	})
 }
@@ -140,12 +123,16 @@ func (s *DestinationSetup) Read() (BackupDestinationsDTO, error) {
 		return BackupDestinationsDTO{}, err
 	}
 	result := BackupDestinationsDTO{}
-	for id, destination := range config.Backups.Destinations.Internal {
+	for id, destination := range config.Backups.Internal {
 		result.Internal = append(result.Internal, InternalBackupDestinationDTO{ID: id, DestinationPath: destination.DestinationPath})
 	}
 	sort.Slice(result.Internal, func(i, j int) bool { return result.Internal[i].ID < result.Internal[j].ID })
-	if destination := config.Backups.Destinations.External; destination != nil {
+	for id, destination := range config.Backups.External {
+		if result.External != nil {
+			return BackupDestinationsDTO{}, fmt.Errorf("multiple external backup destinations are not supported")
+		}
 		result.External = &ExternalBackupDestinationDTO{
+			ID:              id,
 			DestinationPath: destination.DestinationPath,
 			TailscaleIP:     destination.TailscaleIP,
 			User:            destination.User,

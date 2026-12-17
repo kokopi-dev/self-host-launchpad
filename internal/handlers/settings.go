@@ -108,11 +108,11 @@ func (h *Settings) SaveBackupDestination(w http.ResponseWriter, r *http.Request)
 		port, err = strconv.ParseUint(r.PostForm.Get("port"), 10, 16)
 		if err == nil {
 			destination := json_models.ExternalBackupDestination{DestinationPath: r.PostForm.Get("destination_path"), TailscaleIP: r.PostForm.Get("tailscale_ip"), User: r.PostForm.Get("user"), SSHKeyPath: "data/ssh/backup", Port: uint16(port)}
-			if destinations.External == nil {
-				err = h.backups.DestinationsSetup.CreateExternal(destination)
-			} else {
-				err = h.backups.DestinationsSetup.UpdateExternal(destination)
+			id := newBackupID()
+			if destinations.External != nil {
+				id = destinations.External.ID
 			}
+			err = h.backups.DestinationsSetup.SaveExternal(id, destination)
 		}
 	default:
 		err = app_errors.BadRequest("invalid backup destination type")

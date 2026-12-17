@@ -132,7 +132,7 @@ func (s *AppsService) SaveSettings(settings json_models.SettingsModel) error {
 	return s.save(config)
 }
 
-func (s *AppsService) UpdateBackupDestinations(update func(*json_models.BackupDestinations) error) error {
+func (s *AppsService) UpdateBackups(update func(*json_models.BackupModel) error) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -140,7 +140,7 @@ func (s *AppsService) UpdateBackupDestinations(update func(*json_models.BackupDe
 	if err != nil {
 		return err
 	}
-	if err := update(&config.Backups.Destinations); err != nil {
+	if err := update(&config.Backups); err != nil {
 		return err
 	}
 	return s.save(config)
