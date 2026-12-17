@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"os/exec"
+	"strings"
 )
 
 type TailscaleStatus struct {
@@ -39,6 +40,6 @@ func GetStatus(ctx context.Context) TailscaleStatus {
 		Installed:    true,
 		Running:      response.BackendState == "Running",
 		TailscaleIPs: response.Self.TailscaleIPs,
-		MagicDNSName: response.Self.DNSName,
+		MagicDNSName: strings.TrimSuffix(strings.TrimSpace(response.Self.DNSName), "."),
 	}
 }
