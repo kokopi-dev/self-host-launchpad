@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -124,6 +125,15 @@ func (h *Settings) SaveBackupDestination(w http.ResponseWriter, r *http.Request)
 }
 
 func (h *Settings) NewInternalBackupDestination(w http.ResponseWriter, r *http.Request) {
+	destinations, err := h.backups.DestinationsSetup.Read()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	if len(destinations.Internal) >= services.MaxInternalBackupDestinations {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest(fmt.Sprintf("maximum of %d internal backup destinations", services.MaxInternalBackupDestinations)))
+		return
+	}
 	templ.Handler(htmx.InternalBackupDestinationForm(newBackupID(), services.InternalBackupDestinationDTO{})).ServeHTTP(w, r)
 }
 
@@ -132,10 +142,48 @@ func (h *Settings) SaveInternalBackupDestination(w http.ResponseWriter, r *http.
 		app_errors.WriteHTTPError(w, app_errors.BadRequest("invalid internal backup destination form"))
 		return
 	}
+	id := r.PostForm.Get("id")
 	destination := json_models.InternalBackupDestination{DestinationPath: r.PostForm.Get("destination_path")}
-	if err := h.backups.DestinationsSetup.SaveInternal(r.PostForm.Get("id"), destination); err != nil {
+	if err := h.backups.DestinationsSetup.SaveInternal(id, destination); err != nil {
+		if errors.Is(err, services.ErrInvalidInternalBackupDestinationPath) {
+			destinations, readErr := h.backups.DestinationsSetup.Read()
+			if readErr != nil {
+				app_errors.WriteHTTPError(w, readErr)
+				return
+			}
+			reset := services.InternalBackupDestinationDTO{ID: id}
+			for _, saved := range destinations.Internal {
+				if saved.ID == id {
+					reset = saved
+					break
+				}
+			}
+			w.Header().Set("HX-Reswap", "outerHTML")
+			w.Header().Set("HX-Trigger", `{"toast":{"message":"Invalid internal backup destination path","kind":"error"}}`)
+			templ.Handler(htmx.InternalBackupDestinationForm(id, reset)).ServeHTTP(w, r)
+			return
+		}
 		app_errors.WriteHTTPError(w, app_errors.BadRequest(err.Error()))
+		return
 	}
+	if strings.TrimSpace(destination.DestinationPath) != "" {
+		w.Header().Set("HX-Trigger", `{"toast":{"message":"Backup destination saved","kind":"success"}}`)
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Settings) DeleteInternalBackupDestination(w http.ResponseWriter, r *http.Request) {
+	if err := h.backups.DestinationsSetup.DeleteInternal(r.PathValue("id")); err != nil {
+		app_errors.WriteHTTPError(w, app_errors.BadRequest(err.Error()))
+		return
+	}
+	destinations, err := h.backups.DestinationsSetup.Read()
+	if err != nil {
+		app_errors.WriteHTTPError(w, err)
+		return
+	}
+	w.Header().Set("HX-Trigger", `{"toast":{"message":"Backup destination removed from configuration","kind":"success"}}`)
+	templ.Handler(htmx.InternalBackupDestinationHeader(len(destinations.Internal), true)).ServeHTTP(w, r)
 }
 
 func (h *Settings) CreateBackupSSHKey(w http.ResponseWriter, r *http.Request) {

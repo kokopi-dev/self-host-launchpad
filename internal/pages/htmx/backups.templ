@@ -18,10 +18,7 @@ templ Backups(destinations services.BackupDestinationsDTO, key services.SSHKeyRe
 				<label class="protocol-toggle-option"><input type="radio" name="backup-type" value="cloud"/><span>Cloud</span></label>
 			</div></fieldset>
 			<section class="backup-panel backup-internal" aria-label="Internal backup paths">
-				<div class="backup-internal-header">
-					<label>Destination paths</label>
-					<button class="settings-add" type="button" aria-label="Add internal backup path" hx-get="/htmx/backups/internal/new" hx-target="#internal-backup-destination-list" hx-swap="beforeend">@components.Plus("settings-add-icon")</button>
-				</div>
+				@InternalBackupDestinationHeader(len(destinations.Internal), false)
 				<div id="internal-backup-destination-list" class="backup-internal-list">
 					for _, destination := range destinations.Internal {
 						@InternalBackupDestinationForm(destination.ID, destination)
@@ -38,11 +35,33 @@ templ Backups(destinations services.BackupDestinationsDTO, key services.SSHKeyRe
 	</main>
 }
 
+templ InternalBackupDestinationHeader(count int, oob bool) {
+	if oob {
+		<div id="internal-backup-destination-header" class="backup-internal-header" hx-swap-oob="outerHTML">@InternalBackupDestinationHeaderContent(count)</div>
+	} else {
+		<div id="internal-backup-destination-header" class="backup-internal-header">@InternalBackupDestinationHeaderContent(count)</div>
+	}
+}
+
+templ InternalBackupDestinationHeaderContent(count int) {
+	<label>Destination paths</label>
+	if count < services.MaxInternalBackupDestinations {
+		<button class="settings-add" type="button" aria-label="Add backup destination" hx-get="/htmx/backups/internal/new" hx-target="#internal-backup-destination-list" hx-swap="beforeend">@components.Plus("settings-add-icon")</button>
+	}
+}
+
 templ InternalBackupDestinationForm(id string, destination services.InternalBackupDestinationDTO) {
-	<form class="backup-internal-destination" hx-put="/api/backups/destinations/internal" hx-trigger="input changed delay:2s from:input" hx-swap="none">
-		<input type="hidden" name="id" value={ id }/>
-		<label>Destination path<input name="destination_path" value={ destination.DestinationPath } autocomplete="off"/></label>
-	</form>
+	<form id={ "internal-backup-destination-" + id } class="backup-internal-destination" hx-put="/api/backups/destinations/internal" hx-swap="none">@InternalBackupDestinationFormContent(id, destination)</form>
+}
+
+templ InternalBackupDestinationFormContent(id string, destination services.InternalBackupDestinationDTO) {
+	<input type="hidden" name="id" value={ id }/>
+	<label for={ "internal-backup-destination-path-" + id }>Destination path</label>
+	<div class="backup-internal-path-action">
+		<input id={ "internal-backup-destination-path-" + id } name="destination_path" value={ destination.DestinationPath } autocomplete="off"/>
+		<button class="button outline-button backup-internal-save" type="submit">Save destination</button>
+		<button class="button outline-button backup-internal-delete" type="button" aria-label="Remove destination from configuration" title="Remove destination from configuration" hx-delete={ "/api/backups/destinations/internal/" + id } hx-target="closest form" hx-swap="delete">@components.Trash("backup-internal-delete-icon")</button>
+	</div>
 }
 
 templ BackupSSHKeyStatus(key services.SSHKeyResult, oob bool) {

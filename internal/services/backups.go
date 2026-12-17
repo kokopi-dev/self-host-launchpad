@@ -1,8 +1,10 @@
 package services
 
 import (
+	"errors"
 	"fmt"
 	"net/netip"
+	"os"
 	"regexp"
 	"sort"
 	"strings"
@@ -10,9 +12,12 @@ import (
 	"self-host-launchpad/internal/constants/json_models"
 )
 
+const MaxInternalBackupDestinations = 5
+
 var (
-	tailscaleIPv6Prefix = netip.MustParsePrefix("fd7a:115c:a1e0::/48")
-	backupIDPattern     = regexp.MustCompile(`^backup_[A-Za-z0-9][A-Za-z0-9_-]*$`)
+	ErrInvalidInternalBackupDestinationPath = errors.New("invalid internal backup destination path")
+	tailscaleIPv6Prefix                     = netip.MustParsePrefix("fd7a:115c:a1e0::/48")
+	backupIDPattern                         = regexp.MustCompile(`^backup_[A-Za-z0-9][A-Za-z0-9_-]*$`)
 )
 
 type BackupService struct {
@@ -53,15 +58,40 @@ func (s *DestinationSetup) SaveInternal(id string, destination json_models.Inter
 		return fmt.Errorf("internal backup destination id is invalid")
 	}
 	destination.DestinationPath = strings.TrimSpace(destination.DestinationPath)
+	if destination.DestinationPath != "" {
+		info, err := os.Stat(destination.DestinationPath)
+		if os.IsNotExist(err) {
+			return fmt.Errorf("%w: does not exist", ErrInvalidInternalBackupDestinationPath)
+		}
+		if err != nil {
+			return fmt.Errorf("%w: %v", ErrInvalidInternalBackupDestinationPath, err)
+		}
+		if !info.IsDir() {
+			return fmt.Errorf("%w: must be a directory", ErrInvalidInternalBackupDestinationPath)
+		}
+	}
 	return s.service.apps.UpdateBackupDestinations(func(destinations *json_models.BackupDestinations) error {
 		if destination.DestinationPath == "" {
 			delete(destinations.Internal, id)
 			return nil
 		}
+		if _, exists := destinations.Internal[id]; !exists && len(destinations.Internal) >= MaxInternalBackupDestinations {
+			return fmt.Errorf("maximum of %d internal backup destinations", MaxInternalBackupDestinations)
+		}
 		if destinations.Internal == nil {
 			destinations.Internal = make(map[string]json_models.InternalBackupDestination)
 		}
 		destinations.Internal[id] = destination
+		return nil
+	})
+}
+
+func (s *DestinationSetup) DeleteInternal(id string) error {
+	if !backupIDPattern.MatchString(id) {
+		return fmt.Errorf("internal backup destination id is invalid")
+	}
+	return s.service.apps.UpdateBackupDestinations(func(destinations *json_models.BackupDestinations) error {
+		delete(destinations.Internal, id)
 		return nil
 	})
 }

@@ -84,6 +84,7 @@ func newHandlerWithApps(logger *slog.Logger, apps *services.AppsService) http.Ha
 	mux.HandleFunc("PUT /api/settings", settings.SaveMagicDNS)
 	mux.HandleFunc("POST /api/backups/destinations", settings.SaveBackupDestination)
 	mux.HandleFunc("PUT /api/backups/destinations/internal", settings.SaveInternalBackupDestination)
+	mux.HandleFunc("DELETE /api/backups/destinations/internal/{id}", settings.DeleteInternalBackupDestination)
 	mux.HandleFunc("POST /api/backups/ssh-key", settings.CreateBackupSSHKey)
 	mux.HandleFunc("POST /api/apps", api.Create)
 	mux.HandleFunc("GET /api/apps/{id}", api.Get)

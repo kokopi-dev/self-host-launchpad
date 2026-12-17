@@ -78,9 +78,48 @@
   gap: 0.75rem;
 }
 
-.backup-internal-destination label {
+.backup-internal-destination {
   display: grid;
+  gap: 0.75rem;
+}
+
+.backup-internal-destination label {
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.backup-internal-path-action {
+  display: flex;
   gap: 0.5rem;
+}
+
+.backup-internal-path-action input {
+  min-width: 0;
+  flex: 1;
+}
+
+.backup-internal-save,
+.backup-internal-delete {
+  min-width: 0;
+}
+
+.backup-internal-delete {
+  width: 2.25rem;
+  padding: 0;
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.backup-internal-delete:hover {
+  background: color-mix(in srgb, var(--error) 16%, var(--surface-elevated));
+}
+
+.backup-internal-delete-icon {
+  width: 1rem;
+  height: 1rem;
 }
 
 .backup-actions {
