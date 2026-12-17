@@ -12,6 +12,18 @@ Main repo is self hosted on gitea, github issues and PRs will be ignored.
 
 Have an issue? Just fork this repo to modify and maintain your own version.
 
+## Development backup fixture
+
+Build no container. Run local fixture to test backup-command success, failure, and artifact discovery:
+
+```sh
+./scripts/fake-app dump -o /home/user/backups
+./scripts/fake-app dump -o /home/user/backups --report-path=none
+./scripts/fake-app dump -o /home/user/backups --fail
+```
+
+Success creates a uniquely named `.backup` file and reports `BACKUP_FILE=<absolute path>` unless `--report-path=none` is used. Failure creates no artifact.
+
 ## Setup
 
 If wanting to use tailscale: [https://tailscale.com/](https://tailscale.com/)

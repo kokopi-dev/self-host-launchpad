@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: fake-app dump -o OUTPUT_DIRECTORY [--fail] [--report-path=stdout|none]
+
+Creates a fake backup artifact in OUTPUT_DIRECTORY.
+EOF
+}
+
+if [[ $# -eq 0 || $1 != "dump" ]]; then
+  usage >&2
+  exit 2
+fi
+shift
+
+output_dir=""
+should_fail=false
+report_path="stdout"
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o|--output)
+      [[ $# -ge 2 ]] || { echo "fake-app: missing output directory" >&2; exit 2; }
+      output_dir=$2
+      shift 2
+      ;;
+    --fail)
+      should_fail=true
+      shift
+      ;;
+    --report-path=stdout|--report-path=none)
+      report_path=${1#--report-path=}
+      shift
+      ;;
+    *)
+      echo "fake-app: unknown option: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+if [[ -z $output_dir ]]; then
+  echo "fake-app: output directory is required" >&2
+  exit 2
+fi
+if [[ ! -d $output_dir ]]; then
+  echo "fake-app: output directory does not exist: $output_dir" >&2
+  exit 1
+fi
+
+output_dir=$(cd -- "$output_dir" && pwd -P)
+if [[ $should_fail == true ]]; then
+  echo "fake-app: dump failed" >&2
+  exit 1
+fi
+
+backup_file=$(mktemp "$output_dir/fake-app-XXXXXXXX.backup")
+printf 'fake-app backup\ncreated_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$backup_file"
+
+if [[ $report_path == "stdout" ]]; then
+  printf 'BACKUP_FILE=%s\n' "$backup_file"
+fi
